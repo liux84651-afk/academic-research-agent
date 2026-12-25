@@ -18,12 +18,12 @@
 
 ```mermaid
 flowchart TD
-    START([用户输入研究问题]) --> AGENT["agent 节点\n(DeepSeek + 绑定 4 个 @tool)"]
-    AGENT -->|"含 tool_calls"| TOOLS["tools 节点\n(OpenAlex / Python 统计 / arXiv / 导出)"]
-    TOOLS -->|"追加 ToolMessage 回 MessagesState"| AGENT
-    AGENT -->|"无 tool_calls (草稿完成)"| VERIFY["verify_citations 强制核查节点\n(确定性代码逐条校验 DOI)"]
-    VERIFY -->|"发现未溯源 DOI 且未超上限"| AGENT
-    VERIFY -->|"全部溯源通过"| END([输出最终研究简报])
+    START([用户输入研究问题]) --> AGENT["agent 节点<br/>DeepSeek + 绑定 4 个 tool"]
+    AGENT -->|含 tool_calls| TOOLS["tools 节点<br/>OpenAlex / Python 统计 / arXiv / 导出"]
+    TOOLS -->|追加 ToolMessage 回 MessagesState| AGENT
+    AGENT -->|无 tool_calls 草稿完成| VERIFY["verify_citations 强制核查节点<br/>确定性代码逐条校验 DOI"]
+    VERIFY -->|发现未溯源 DOI 且未超上限| AGENT
+    VERIFY -->|全部溯源通过| END([输出最终研究简报])
 ```
 
 ---

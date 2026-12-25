@@ -38,10 +38,10 @@
 
 ```mermaid
 flowchart TD
-    START([用户输入研究问题]) --> AGENT["agent 节点\n(System Prompt + 绑定 3 个 @tool 的 LLM)"]
-    AGENT -->|"tools_condition: 含 tool_calls"| TOOLS["tools 节点\n(ToolNode 自动并行执行本地工具)"]
-    TOOLS -->|"追加 ToolMessage 回 MessagesState"| AGENT
-    AGENT -->|"tools_condition: 无 tool_calls"| END([输出带 DOI 溯源的最终回答])
+    START([用户输入研究问题]) --> AGENT["agent 节点<br/>System Prompt + 绑定 tool 的 LLM"]
+    AGENT -->|tools_condition 含 tool_calls| TOOLS["tools 节点<br/>ToolNode 自动并行执行本地工具"]
+    TOOLS -->|追加 ToolMessage 回 MessagesState| AGENT
+    AGENT -->|tools_condition 无 tool_calls| END([输出带 DOI 溯源的最终回答])
 ```
 
 ### 2.3 核心工程约束与兜底机制
