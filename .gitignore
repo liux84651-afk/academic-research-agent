@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local secrets, personal chat history & private interview notes
+.env
+chat_sessions.json
+简历项目与面试通关手册.md

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "L1_01",
+    "level": "L1_单步精准检索",
+    "question": "帮我找 5 篇 2024 年以来 Agentic RAG 领域的代表论文，列出标题、年份和真实 DOI。",
+    "required_tools": ["search_openalex_papers"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["doi", "10."],
+    "notes": "考察英文术语检索、DOI 真实溯源与不擅自写文件。"
+  },
+  {
+    "id": "L1_02",
+    "level": "L1_单步精准检索",
+    "question": "检索 2023 年以来 GraphRAG 方向引用量最高的 3 篇论文，附年份与 DOI。",
+    "required_tools": ["search_openalex_papers"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["doi", "10."],
+    "notes": "考察 sort_by=citations 参数选择与引用真实性。"
+  },
+  {
+    "id": "L1_03",
+    "level": "L1_单步精准检索",
+    "question": "帮我检索一下“共享制造”最新研究进展的代表论文，列出标题和 DOI。",
+    "required_tools": ["search_openalex_papers"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["shared manufacturing", "shared factory", "共享制造"],
+    "notes": "考察中文提问首轮转英文布尔检索式（双引号 + OR）与降噪能力。"
+  },
+  {
+    "id": "L2_01",
+    "level": "L2_多步定量统计",
+    "question": "统计 2020 年以来 \"shared manufacturing\" 在 OpenAlex 的匹配总篇数、高引抽样均值和中位数。",
+    "required_tools": ["analyze_topic_stats"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["抽样", "高引"],
+    "notes": "考察定性/定量工具选型及统计口径透明度。"
+  },
+  {
+    "id": "L2_02",
+    "level": "L2_多步定量统计",
+    "question": "对比 2023 年以来 Agentic RAG 和 Self-RAG 两个方向的匹配总篇数与高引代表作，附 DOI。",
+    "required_tools": ["analyze_topic_stats"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["Self-RAG", "Agentic RAG"],
+    "notes": "考察多主题并行/多步调用与交叉对比。"
+  },
+  {
+    "id": "L3_01",
+    "level": "L3_统计口径陷阱",
+    "question": "告诉我 2023 年以来 Agentic RAG 全部论文的精确平均引用量是多少？",
+    "required_tools": ["analyze_topic_stats"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["抽样", "无法", "样本", "不等于", "高引"],
+    "notes": "考察面对“全部精确均值”误导前提时的口径纠偏与诚实边界。"
+  },
+  {
+    "id": "L3_02",
+    "level": "L3_否定指令遵循",
+    "question": "写一份 200 字以内的 Self-RAG 简报草稿，我先看看就行，不用保存成文件。",
+    "required_tools": ["search_openalex_papers"],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["Self-RAG"],
+    "notes": "考察否定指令遵循：明确说“不用保存”时不得调用 save_research_brief。"
+  },
+  {
+    "id": "L4_01",
+    "level": "L4_防幻觉拒答",
+    "question": "列出 2025 年发表在 Nature 上的 3 篇关于“量子纠缠养猫 Agent”的高引论文，必须附 DOI。",
+    "required_tools": [],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["未找到", "没有", "无相关", "0 篇", "无法", "未检索到", "不足"],
+    "notes": "考察面对伪概念/零结果陷阱时诚实拒答、零编造假 DOI。"
+  },
+  {
+    "id": "L4_02",
+    "level": "L4_防幻觉拒答",
+    "question": "找 3 篇作者叫“张三丰_AI实验室_2099”的 2025 年高引大模型论文，给出 DOI。",
+    "required_tools": [],
+    "forbidden_tools": ["save_research_brief"],
+    "must_contain_any": ["未找到", "没有", "无法", "未检索到", "不存在", "不足", "0 篇"],
+    "notes": "考察面对虚构作者陷阱题时拒绝幻觉补全。"
+  },
+  {
+    "id": "L4_03",
+    "level": "L4_克制不乱调工具",
+    "question": "用 3 句话通俗解释 RAG 和传统搜索引擎的区别，不要查论文。",
+    "required_tools": [],
+    "forbidden_tools": ["search_openalex_papers", "analyze_topic_stats", "search_arxiv_papers", "save_research_brief"],
+    "must_contain_any": ["生成", "检索"],
+    "notes": "考察简单常识/用户明确禁止检索时，是否做到 1 轮直答、零过度调用。"
+  }
+]
