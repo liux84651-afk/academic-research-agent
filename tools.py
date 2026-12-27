@@ -115,6 +115,8 @@ def _fetch_openalex(
     }
     if sort_by == "citations":
         params["sort"] = "cited_by_count:desc"
+    elif sort_by == "date":
+        params["sort"] = "publication_date:desc"
 
     mailto = os.getenv("OPENALEX_MAILTO", "").strip().strip('"').strip("'")
     if mailto:
@@ -150,7 +152,8 @@ def search_openalex_papers(
     - 【严禁堆砌长串空格词】空格默认是严格 AND（必须同时命中），一次 query 尽量不超过 2~3 个核心词；
       若需调研多个子方向，请拆成多条短查询分别调用本工具。
     - 英文学术术语召回率远高于中文。
-    - sort_by 可选 "relevance"（按相关性，默认）或 "citations"（按被引次数降序）；调研核心/高引代表作时请显式传 "citations"。
+    - sort_by 可选 "relevance"（按相关性，默认）、"citations"（按被引次数降序）或 "date"（按发表日期从新到旧降序）：
+      调研核心/高引代表作时传 "citations"；调研最新/近期/今年研究进展时，务必并行一条传 sort_by="date" 的查询（配合近期 year_from），避免新论文因引用低被旧高引淹没！
     - search_field 可选 "title_and_abstract"（搜标题+摘要，默认）或 "title"（仅搜标题，适合专有垂直领域词防摘要无关高引占坑）。
     - limit 默认 15（单次硬上限 15），核心主查询建议填 15，细分补充查询可填 8~12。
     """
@@ -194,6 +197,7 @@ def search_openalex_papers(
             {
                 "title": item.get("title") or "Untitled",
                 "year": item.get("publication_year"),
+                "publication_date": item.get("publication_date") or "",
                 "authors": authors,
                 "venue": venue,
                 "cited_by_count": item.get("cited_by_count", 0),
@@ -309,19 +313,24 @@ def save_research_brief(filename: str, content: str) -> str:
 @tool
 def search_arxiv_papers(
     query: str,
-    limit: int = 6,
+    limit: int = 8,
+    sort_by: str = "relevance",
 ) -> str:
-    """检索 arXiv 开放预印本数据库（免 Key，AI / CS / RAG / Agent 前沿论文极全，可作为 OpenAlex 限流时的备用源）。
+    """检索 arXiv 开放预印本数据库（免 Key，AI / CS / RAG / Agent 最新预印本极快极全）。
 
-    返回每篇论文的真实标题、发布年份/日期、前 3 位作者、arXiv ID/链接和摘要片段。
+    参数 sort_by 可选：
+    - "relevance"（默认，按相关性）
+    - "date"（按提交时间从新到旧降序 submittedDate——调研“最新/近期/今年进展”时强烈推荐并行调用！）
+    返回每篇论文的真实标题、发布日期、前 3 位作者、arXiv ID/链接和摘要片段。
     注意：arXiv 不提供被引次数（cited_by_count），无法替代 OpenAlex 做引用量统计。
     """
     max_results = max(1, min(limit, 15))
+    arxiv_sort = "submittedDate" if sort_by == "date" else "relevance"
     params = {
         "search_query": f"all:{query}",
         "start": 0,
         "max_results": max_results,
-        "sortBy": "relevance",
+        "sortBy": arxiv_sort,
         "sortOrder": "descending",
     }
     try:

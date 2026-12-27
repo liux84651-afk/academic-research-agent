@@ -3,7 +3,7 @@
 > 面向科研调研与科技情报分析的 **「可控、可溯源、可评测」** 多源学术研究智能体。
 > 结合情报学布尔检索方法论与 **Workflow 包裹 Agent（Hybrid）** 架构，完整走通 **PRD 定义 → 原型搭建 → 自动化评测（Evals）→ Bad Case 归因迭代** 闭环。
 >
-> **在线体验 Demo**：https://academic-research-agent-dwmv.onrender.com/ （每人每日免费体验 3 轮，支持填入自有 DeepSeek Key 解锁不限次；若闲置休眠，首次打开约需 30～50 秒自动唤醒）
+> **在线体验 Demo**：https://academic-research-agent-dwmv.onrender.com/ （每人每日免费体验 15 轮，支持填入自有 DeepSeek Key 解锁不限次；若闲置休眠，首次打开约需 30～50 秒自动唤醒）
 
 ---
 
@@ -12,7 +12,7 @@
 * **Hybrid 混合编排（LangGraph）**：采用单智能体 ReAct 循环处理灵活的检索与综合推理，同时在输出前挂载确定性 **`verify_citations` 强制引用核查节点**——未在工具原文中出现过的 DOI 会自动拦截并打回重写（最多 2 次）。
 * **定性检索与定量计算分离**：拆解 4 个正交 `@tool`——OpenAlex 布尔检索、Python 精确统计（均值/中位数/年份分布，杜绝模型口算出错）、arXiv 预印本备用检索、受限目录 Markdown 归档。
 * **多轮记忆与评测隔离**：交互模式使用 `MemorySaver` + `thread_id` 支持多轮追问与对话持久化；自动化评测模式强制无状态隔离（`use_memory=False`），防止题目串台。
-* **数据与 Trace 驱动的策略迭代**：内置轻量级 Trace 统计（轮次、响应延迟、Input/Output Tokens、工具参数与核查状态），真实记录 V1 → V4 量化收益；公网部署默认内置**每人每日 3 轮 + Token 上限与全站熔断护栏**，支持访客填入自有 Key 解锁不限次体验。
+* **数据与 Trace 驱动的策略迭代**：内置轻量级 Trace 统计（轮次、响应延迟、Input/Output Tokens、工具参数与核查状态），真实记录 V1 → V4 量化收益；公网部署默认内置**每人每日 15 轮 + 375,000 Tokens 上限与全站熔断护栏**，支持访客填入自有 Key 解锁不限次体验。
 
 ---
 
@@ -56,8 +56,8 @@ flowchart TD
 
 ```text
 my_agent/
-├── app.py                   # Streamlit 多会话极简工作台（支持最近对话、流式实时停止、3 轮公网限额、评测看板）
-├── quota_guard.py           # 公网用量护栏（单访客每日 3 轮 / Token 上限 + 全站每日安全熔断）
+├── app.py                   # Streamlit 多会话极简工作台（支持最近对话、流式实时停止、15 轮公网限额、评测看板）
+├── quota_guard.py           # 公网用量护栏（单访客每日 15 轮 / 375,000 Tokens 上限 + 全站每日安全熔断）
 ├── agent.py                 # LangGraph Hybrid 编排层（StateGraph + MemorySaver + verify_citations）
 ├── tools.py                 # 4 个 @tool 工具（OpenAlex 检索/统计、arXiv 备用检索、安全导出 .md）
 ├── main.py                  # 从零手写的原生 while ReAct + 并行 tool_calls 验证原型

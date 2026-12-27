@@ -17,6 +17,7 @@ import os
 import re
 import time
 import uuid
+from datetime import date
 from typing import Any
 
 from dotenv import load_dotenv
@@ -64,7 +65,10 @@ SYSTEM_PROMPT = """你是一名严谨的情报学与学术研究助手，擅长�
 2. 【首轮即做学术术语扩展与子维度拆解（布尔检索优化）】OpenAlex 底层按 `title_and_abstract.search`（或 `title.search`）做布尔匹配（空格默认严格 AND）：
    - **首轮术语扩展**：先将用户的中文主题转化为**学界常用的英文标准表述及等价术语**，用大写 `OR` 连接（如 `"shared manufacturing" OR "shared factory"`）；同时注意**词形与缩写解耦**——缩写与全称成对并列（如 `("LLM" OR "large language model")`），动作/状态概念用灵活词形（如 `detect OR detection`、`fail OR failure`），不要把泛化修饰词写死成单一词形双引号导致漏检。
    - **核心主题与限定词解耦**：每条主干查询先聚焦核心概念本身，不要把过窄的附加限定词（如文档类型、特定场景词）硬绑进唯一的主题查询里；针对用户提问提到的各个子方向，拆成 **4~6 条互补短查询**并行调用，严禁把 5~8 个词用空格堆成一条长 query。
-   - **排序、数量与防噪声**：调研核心/高引代表作时请显式传 `sort_by="citations"`，核心主查询 `limit` 建议设为 `15`；若专有领域词容易被摘要无关高引论文挤占前排，可配合 `search_field="title"` 精准搜标题。注意克制，不要把过宽的上位大词（如单独的 `"AI"`）用 `OR` 混进核心查询里。
+   - **排序、时间窗与双轨检索（核心防漏新！）**：
+     - 调研**核心/高引/奠基/综述**时，显式传 `sort_by="citations"`，核心主查询 `limit` 建议设为 `15`。
+     - 调研**最新/近期/今年/前沿进展**时，**必须采用双轨并行检索**——① 至少 1~2 条 OpenAlex 查询显式传 `sort_by="date"`（配合近期 `year_from`，如当年或前一年）抓取最新发布论文，避免新论文因引用量低被旧高引论文淹没；② 若属于 AI / CS / 计算机 / 交叉前沿领域，**主动并行调用 1 次 `search_arxiv_papers(sort_by="date")`** 补充最新预印本（不要只在 OpenAlex 429 报错时才调用）；③ 再辅以 `sort_by="citations"` 补经典脉络，在简报中明确区分「经典奠基」与「最新前沿」。
+     - 若专有领域词容易被摘要无关高引论文挤占前排，可配合 `search_field="title"` 精准搜标题。注意克制，不要把过宽的上位大词（如单独的 `"AI"`）用 `OR` 混进核心查询里。
 3. 【错误分类、止损与降级策略】必须严格区分以下情况，禁止混为一谈：
    - 仅当工具返回 `error_type: "no_results"`（命中 0 篇且 `stop_retrying: false`）时，才允许改写为更短/带 `OR` 的同义词布尔式或放宽年份重搜（最多 1~2 次）。
    - 一旦 OpenAlex 工具返回 `error_type: "rate_limit"` 或 `stop_retrying: true`，**禁止换词重复调用 OpenAlex**；若任务需要检索 AI/CS 领域代表论文，可**优雅降级调用 1 次 `search_arxiv_papers`** 补充真实论文，并明确声明“OpenAlex 因限流暂不可用，统计总量与引用量缺失，以下代表作来自 arXiv 预印本库”。
@@ -102,9 +106,11 @@ def build_agent(
     )
     llm_with_tools = llm.bind_tools(ALL_TOOLS)
 
-    # 2. 定义「大脑节点」：对应原生 while 循环里的模型调用
+    # 2. 定义「大脑节点」：动态注入当前真实日期，避免模型对“最新/近期”产生时间错觉
     def agent_node(state: MessagesState) -> dict[str, Any]:
-        messages = [SystemMessage(content=system_prompt)] + state["messages"]
+        today_str = date.today().isoformat()
+        dated_prompt = f"{system_prompt}\n\n【当前真实日期】{today_str}（请据此判断“最新/近期/今年”的时间窗口）"
+        messages = [SystemMessage(content=dated_prompt)] + state["messages"]
         response = llm_with_tools.invoke(messages)
         return {"messages": [response]}
 

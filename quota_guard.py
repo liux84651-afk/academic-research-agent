@@ -2,8 +2,8 @@
 公网体验版用量与限流护栏 (quota_guard.py)
 
 为部署到公网的学术情报 Agent 提供多层额度保护：
-1. 单访客每日对话轮次上限（默认 3 轮）——基于访客指纹（IP + UA 哈希），刷新网页或新建对话不重置；
-2. 单访客每日 Token 总量上限（默认 75,000 Tokens）——防止长文本单轮刷爆额度；
+1. 单访客每日对话轮次上限（默认 15 轮）——基于访客指纹（IP + UA 哈希），刷新网页或新建对话不重置；
+2. 单访客每日 Token 总量上限（默认 375,000 Tokens）——防止长文本单轮刷爆额度；
 3. 全站每日总轮次 / 总 Token 安全熔断——防止异常流量消耗站主 API 余额；
 4. 线程安全原子预占（try_consume_turn）+ 实耗记账（record_tokens）+ 失败退还（refund_turn）。
 """
@@ -19,10 +19,10 @@ from typing import Any
 
 @dataclass(frozen=True)
 class QuotaConfig:
-    max_turns_per_user: int = 3
-    max_tokens_per_user: int = 75_000
-    daily_global_max_turns: int = 60
-    daily_global_max_tokens: int = 1_200_000
+    max_turns_per_user: int = 15
+    max_tokens_per_user: int = 375_000
+    daily_global_max_turns: int = 300
+    daily_global_max_tokens: int = 6_000_000
     max_prompt_chars: int = 500
 
 
@@ -174,7 +174,7 @@ class QuotaGuard:
             return self._evaluate_unlocked(visitor_id)
 
     def try_consume_turn(self, visitor_id: str) -> tuple[bool, QuotaStatus]:
-        """原子校验并预占 1 轮额度，防止并发多标签页绕过 3 轮限制。
+        """原子校验并预占 1 轮额度，防止并发多标签页绕过每日轮次限制。
 
         返回 (granted, status)：granted=True 表示本轮放行，status 为扣减后的最新额度状态。
         """

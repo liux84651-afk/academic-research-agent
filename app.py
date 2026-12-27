@@ -7,7 +7,7 @@
 公网部署（Streamlit Community Cloud）：
     - Main file path: app.py
     - Secrets 配置 DEEPSEEK_API_KEY（必填）、OPENALEX_API_KEY（推荐）、ADMIN_PASSCODE（可选）
-    - 默认对公网访客启用每人每日 3 轮对话 + 75,000 Tokens 体验限额与全站每日安全熔断，
+    - 默认对公网访客启用每人每日 15 轮对话 + 375,000 Tokens 体验限额与全站每日安全熔断，
       支持访客填入自有 DeepSeek API Key 解锁不限轮次体验。
 """
 
@@ -138,12 +138,12 @@ ADMIN_PASSCODE = _get_secret_or_env("ADMIN_PASSCODE", "")
 
 @st.cache_resource
 def _get_quota_guard() -> QuotaGuard:
-    """进程级共享额度守卫：防止刷新页面或跨标签页绕过单人 3 轮与全站熔断限制。"""
+    """进程级共享额度守卫：防止刷新页面或跨标签页绕过单人每日轮次与全站熔断限制。"""
     config = QuotaConfig(
-        max_turns_per_user=_get_int_setting("MAX_TURNS_PER_USER", 3),
-        max_tokens_per_user=_get_int_setting("MAX_TOKENS_PER_USER", 75_000),
-        daily_global_max_turns=_get_int_setting("DAILY_GLOBAL_MAX_TURNS", 60),
-        daily_global_max_tokens=_get_int_setting("DAILY_GLOBAL_MAX_TOKENS", 1_200_000),
+        max_turns_per_user=_get_int_setting("MAX_TURNS_PER_USER", 15),
+        max_tokens_per_user=_get_int_setting("MAX_TOKENS_PER_USER", 375_000),
+        daily_global_max_turns=_get_int_setting("DAILY_GLOBAL_MAX_TURNS", 300),
+        daily_global_max_tokens=_get_int_setting("DAILY_GLOBAL_MAX_TOKENS", 6_000_000),
         max_prompt_chars=_get_int_setting("MAX_PROMPT_CHARS", 500),
     )
     return QuotaGuard(config=config)
@@ -619,7 +619,7 @@ with st.sidebar:
                     "DeepSeek API Key",
                     type="password",
                     placeholder="sk-...",
-                    help="仅保存在当前会话内存，不落盘，用于超出 3 轮后继续体验。",
+                    help="仅保存在当前会话内存，不落盘，用于超出每日免费轮次后继续体验。",
                     key="input_byok_key",
                 )
                 admin_input = ""
@@ -701,7 +701,7 @@ if active_view == VIEW_CHAT:
         else (
             "今天帮你调研什么学术主题？支持多轮追问..."
             if is_unlimited
-            else "今日 3 轮免费体验额度已用完，可在左侧填入自有 DeepSeek Key 继续体验"
+            else f"今日 {quota_status.max_user_turns} 轮免费体验额度已用完，可在左侧填入自有 DeepSeek Key 继续体验"
         )
     )
     typed_prompt = st.chat_input(
