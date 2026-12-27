@@ -25,6 +25,36 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+# 兼容 ModelScope 创空间 studio-launcher 直接执行 `python app.py` 的启动方式：
+# 检测到当前处于非 Streamlit Server 的 bare mode 时，自动以 `streamlit run` 监听 7860 端口。
+if __name__ == "__main__" and os.environ.get("_ACADEMIC_AGENT_ST_BOOTSTRAPPED") != "1":
+    try:
+        from streamlit.runtime import exists as _st_runtime_exists
+
+        _in_st_runtime = bool(_st_runtime_exists())
+    except Exception:
+        _in_st_runtime = False
+
+    if not _in_st_runtime:
+        _port = os.environ.get("PORT") or os.environ.get("MODELSCOPE_PORT") or "7860"
+        _cmd = [
+            sys.executable,
+            "-m",
+            "streamlit",
+            "run",
+            str(Path(__file__).resolve()),
+            f"--server.port={_port}",
+            "--server.address=0.0.0.0",
+            "--server.headless=true",
+            "--server.enableCORS=false",
+            "--server.enableXsrfProtection=false",
+            "--browser.gatherUsageStats=false",
+        ]
+        os.environ["_ACADEMIC_AGENT_ST_BOOTSTRAPPED"] = "1"
+        if os.name == "posix":
+            os.execv(sys.executable, _cmd)
+        raise SystemExit(subprocess.call(_cmd))
+
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 
