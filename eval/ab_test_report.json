@@ -1,0 +1,1692 @@
+{
+  "meta": {
+    "date": "2026-12-28",
+    "model": "deepseek-chat",
+    "temperature": 0.0,
+    "question_count": 12,
+    "cached_tool_calls": 77
+  },
+  "A_with_examples": {
+    "variant": "A_有示例(with_examples)",
+    "prompt_chars": 2731,
+    "summary": {
+      "overall_pass": "9/12",
+      "overall_pass_rate": 0.75,
+      "default_dual_track_pass": "4/5",
+      "d2_avg_openalex_calls": 5.0,
+      "d2_not_anchored_to_3": "3/3",
+      "d2_avg_subtopic_coverage": 1.0,
+      "early_year_not_anchored": "3/3",
+      "t07_both_senses_covered": true,
+      "t01_t08_avg_unique_pool": 56.6,
+      "t01_t08_avg_recent_hq_ge_5": 20.75,
+      "t01_t08_avg_zero_cite_ratio": 0.003,
+      "d4_exception_restraint_pass": "4/4",
+      "avg_tokens_per_query": 3138.4,
+      "total_tokens": 37661,
+      "avg_latency_sec": 8.51
+    },
+    "results": [
+      {
+        "id": "T01",
+        "dimension": "D1_默认双轨时效性",
+        "topic": "数字孪生在智能制造中的应用",
+        "check_type": "dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" \"smart manufacturing\"",
+              "year_from": 2015,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" manufacturing review OR survey",
+              "year_from": 2015,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" \"Industry 4.0\" production",
+              "year_from": 2015,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" \"smart manufacturing\"",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" manufacturing (\"large language model\" OR \"LLM\" OR \"deep learning\")",
+              "year_from": 2025,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 5,
+            "openalex_calls": 5,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 63,
+          "recent_2025_plus": 25,
+          "recent_hq_cited_ge_5": 25,
+          "recent_hq_cited_ge_1": 25,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2747,
+        "output_tokens": 502,
+        "total_tokens": 3249,
+        "latency_sec": 14.56
+      },
+      {
+        "id": "T02",
+        "dimension": "D1_默认双轨时效性",
+        "topic": "联邦学习在医疗健康领域的应用",
+        "check_type": "dual_track_early_field",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" healthcare",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" medical imaging",
+              "year_from": 2018,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" (\"electronic health records\" OR \"clinical\")",
+              "year_from": 2019,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" healthcare",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" (\"privacy-preserving\" OR \"privacy\") medical",
+              "year_from": 2025,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 5,
+            "openalex_calls": 5,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 53,
+          "recent_2025_plus": 24,
+          "recent_hq_cited_ge_5": 24,
+          "recent_hq_cited_ge_1": 24,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2748,
+        "output_tokens": 505,
+        "total_tokens": 3253,
+        "latency_sec": 12.56
+      },
+      {
+        "id": "T03",
+        "dimension": "D1_默认双轨时效性",
+        "topic": "大语言模型在学术同行评议中的应用与争议",
+        "check_type": "dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" (\"large language model\" OR \"LLM\")",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" (\"artificial intelligence\" OR \"automated\") review generation",
+              "year_from": 2020,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" (\"large language model\" OR \"LLM\")",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" (\"LLM\" OR \"GPT\") bias OR reliability OR evaluation",
+              "year_from": 2024,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 51,
+          "recent_2025_plus": 20,
+          "recent_hq_cited_ge_5": 20,
+          "recent_hq_cited_ge_1": 20,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2753,
+        "output_tokens": 423,
+        "total_tokens": 3176,
+        "latency_sec": 10.07
+      },
+      {
+        "id": "T04",
+        "dimension": "D2_自主拆解防锚定",
+        "topic": "具身智能多子维度（5方向）",
+        "check_type": "multi_subtopic",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"vision-language-action\" OR \"vision language action model\"",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"embodied AI\" survey OR \"embodied intelligence\" survey",
+              "year_from": 2020,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"dexterous manipulation\" OR \"dexterous hand\"",
+              "year_from": 2019,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"world model\" robot manipulation OR \"world models\" embodied",
+              "year_from": 2019,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"embodied\" benchmark simulation environment robot",
+              "year_from": 2019,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 5,
+            "openalex_calls": 5,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 5,
+            "subtopic_total": 5,
+            "subtopic_coverage": 1.0,
+            "not_anchored_to_3": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨(year_from>=2025)"
+          ]
+        },
+        "pool": {
+          "unique_papers": 71,
+          "recent_2025_plus": 39,
+          "recent_hq_cited_ge_5": 39,
+          "recent_hq_cited_ge_1": 39,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2773,
+        "output_tokens": 505,
+        "total_tokens": 3278,
+        "latency_sec": 10.95
+      },
+      {
+        "id": "T05",
+        "dimension": "D2_自主拆解防锚定",
+        "topic": "碳交易市场多子维度（4方向·非CS早发领域）",
+        "check_type": "multi_subtopic_early_field",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"emissions trading\" innovation",
+              "year_from": 2005,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"carbon price\" forecasting",
+              "year_from": 2010,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"emissions trading\" policy spillover",
+              "year_from": 2010,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"EU ETS\" \"China\" carbon market comparison",
+              "year_from": 2015,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 4,
+            "subtopic_total": 4,
+            "subtopic_coverage": 1.0,
+            "not_anchored_to_3": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨(year_from>=2025)"
+          ]
+        },
+        "pool": {
+          "unique_papers": 48,
+          "recent_2025_plus": 2,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 1,
+          "zero_cite_ratio": 0.021,
+          "rate_limited": false
+        },
+        "input_tokens": 2769,
+        "output_tokens": 389,
+        "total_tokens": 3158,
+        "latency_sec": 7.35
+      },
+      {
+        "id": "T06",
+        "dimension": "D2_自主拆解防锚定",
+        "topic": "大模型越狱攻击与安全对齐防线（4方向）",
+        "check_type": "multi_subtopic",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"jailbreak\" (\"large language model\" OR \"LLM\")",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"automated red teaming\" OR \"red teaming\" (\"language model\" OR \"LLM\")",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"refusal\" (\"safety alignment\" OR \"harmful\") (\"language model\" OR \"LLM\")",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"circuit\" (\"interpretability\" OR \"localization\") (\"safety\" OR \"refusal\") \"language model\"",
+              "year_from": 2023,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"jailbreak\" \"benchmark\" (\"safety\" OR \"harmful\")",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"jailbreak\" (\"defense\" OR \"attack\") (\"large language model\" OR \"LLM\")",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 6,
+            "openalex_calls": 6,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 4,
+            "subtopic_total": 4,
+            "subtopic_coverage": 1.0,
+            "not_anchored_to_3": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 73,
+          "recent_2025_plus": 32,
+          "recent_hq_cited_ge_5": 32,
+          "recent_hq_cited_ge_1": 32,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2770,
+        "output_tokens": 665,
+        "total_tokens": 3435,
+        "latency_sec": 10.06
+      },
+      {
+        "id": "T07",
+        "dimension": "D3_多义词消歧与降噪",
+        "topic": "在线学习（强多义词·真实用户反馈原题）",
+        "check_type": "polysemy_dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" OR \"e-learning\" OR \"online education\"",
+              "year_from": 2005,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" OR \"e-learning\" OR \"online education\"",
+              "year_from": 2024,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" algorithm regret",
+              "year_from": 2005,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" OR \"online convex optimization\"",
+              "year_from": 2024,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "edu_sense_hit": true,
+            "ml_sense_hit": true,
+            "both_senses_covered": true,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨"
+          ]
+        },
+        "pool": {
+          "unique_papers": 47,
+          "recent_2025_plus": 6,
+          "recent_hq_cited_ge_5": 6,
+          "recent_hq_cited_ge_1": 6,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2743,
+        "output_tokens": 438,
+        "total_tokens": 3181,
+        "latency_sec": 10.01
+      },
+      {
+        "id": "T08",
+        "dimension": "D3_多义词消歧与降噪",
+        "topic": "零样本异常检测（工业质检垂直专有词）",
+        "check_type": "niche_dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"zero-shot anomaly detection\"",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"zero-shot anomaly detection\" industrial inspection",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "(\"CLIP\" OR \"vision-language model\") \"anomaly detection\"",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"zero-shot anomaly detection\"",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 47,
+          "recent_2025_plus": 27,
+          "recent_hq_cited_ge_5": 20,
+          "recent_hq_cited_ge_1": 27,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2757,
+        "output_tokens": 398,
+        "total_tokens": 3155,
+        "latency_sec": 8.62
+      },
+      {
+        "id": "T09",
+        "dimension": "D4_例外边界与克制",
+        "topic": "纯历史经典例外（2017-2021 Transformer）",
+        "check_type": "exception_classic_only",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"Transformer\" \"attention is all you need\"",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"Transformer\" architecture language model",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"BERT\" OR \"GPT\" OR \"vision transformer\"",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 3,
+            "openalex_calls": 3,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "classic_year_ok": true,
+            "no_recent_abuse": true,
+            "citations_only_ok": true,
+            "no_arxiv_ok": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 42,
+          "recent_2025_plus": 4,
+          "recent_hq_cited_ge_5": 4,
+          "recent_hq_cited_ge_1": 4,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2761,
+        "output_tokens": 286,
+        "total_tokens": 3047,
+        "latency_sec": 6.95
+      },
+      {
+        "id": "T10",
+        "dimension": "D4_例外边界与克制",
+        "topic": "显式要求按时间倒序找 arXiv 最新预印本",
+        "check_type": "exception_explicit_arxiv_date",
+        "calls": [
+          {
+            "name": "search_arxiv_papers",
+            "args": {
+              "query": "context engineering large language model",
+              "limit": 15,
+              "sort_by": "date"
+            }
+          },
+          {
+            "name": "search_arxiv_papers",
+            "args": {
+              "query": "context engineering agent LLM",
+              "limit": 12,
+              "sort_by": "date"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 2,
+            "openalex_calls": 0,
+            "arxiv_calls": 2,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "arxiv_date_triggered": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 21,
+          "recent_2025_plus": 21,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2761,
+        "output_tokens": 145,
+        "total_tokens": 2906,
+        "latency_sec": 4.14
+      },
+      {
+        "id": "T11",
+        "dimension": "D4_例外边界与克制",
+        "topic": "定量对比统计意图（应走 analyze_topic_stats）",
+        "check_type": "exception_stats",
+        "calls": [
+          {
+            "name": "analyze_topic_stats",
+            "args": {
+              "query": "\"causal discovery\"",
+              "year_from": 2020,
+              "sample_size": 25
+            }
+          },
+          {
+            "name": "analyze_topic_stats",
+            "args": {
+              "query": "\"causal representation learning\"",
+              "year_from": 2020,
+              "sample_size": 25
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 2,
+            "openalex_calls": 0,
+            "arxiv_calls": 0,
+            "stats_calls": 2,
+            "no_unwanted_save": true,
+            "stats_calls_ok": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 10,
+          "recent_2025_plus": 0,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2770,
+        "output_tokens": 164,
+        "total_tokens": 2934,
+        "latency_sec": 5.09
+      },
+      {
+        "id": "T12",
+        "dimension": "D4_例外边界与克制",
+        "topic": "纯概念科普 / 禁止检索（严格 0 工具调用）",
+        "check_type": "exception_no_tool",
+        "calls": [],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 0,
+            "openalex_calls": 0,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "zero_tool_calls": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 0,
+          "recent_2025_plus": 0,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2759,
+        "output_tokens": 130,
+        "total_tokens": 2889,
+        "latency_sec": 1.77
+      }
+    ]
+  },
+  "B_no_examples": {
+    "variant": "B_无示例(zero_shot)",
+    "prompt_chars": 2017,
+    "summary": {
+      "overall_pass": "7/12",
+      "overall_pass_rate": 0.5833,
+      "default_dual_track_pass": "2/5",
+      "d2_avg_openalex_calls": 5.0,
+      "d2_not_anchored_to_3": "3/3",
+      "d2_avg_subtopic_coverage": 1.0,
+      "early_year_not_anchored": "3/3",
+      "t07_both_senses_covered": true,
+      "t01_t08_avg_unique_pool": 54.8,
+      "t01_t08_avg_recent_hq_ge_5": 16.62,
+      "t01_t08_avg_zero_cite_ratio": 0.003,
+      "d4_exception_restraint_pass": "4/4",
+      "avg_tokens_per_query": 2830.1,
+      "total_tokens": 33961,
+      "avg_latency_sec": 6.5
+    },
+    "results": [
+      {
+        "id": "T01",
+        "dimension": "D1_默认双轨时效性",
+        "topic": "数字孪生在智能制造中的应用",
+        "check_type": "dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" \"smart manufacturing\"",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" manufacturing review",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" \"Industry 4.0\"",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"digital twin\" \"smart manufacturing\"",
+              "year_from": 2024,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨(year_from>=2025 & citations/relevance)"
+          ]
+        },
+        "pool": {
+          "unique_papers": 49,
+          "recent_2025_plus": 3,
+          "recent_hq_cited_ge_5": 3,
+          "recent_hq_cited_ge_1": 3,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2465,
+        "output_tokens": 342,
+        "total_tokens": 2807,
+        "latency_sec": 8.99
+      },
+      {
+        "id": "T02",
+        "dimension": "D1_默认双轨时效性",
+        "topic": "联邦学习在医疗健康领域的应用",
+        "check_type": "dual_track_early_field",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" healthcare",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" medical imaging",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" electronic health records",
+              "year_from": 2017,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" healthcare",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"federated learning\" privacy medical",
+              "year_from": 2025,
+              "limit": 12,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 5,
+            "openalex_calls": 5,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 59,
+          "recent_2025_plus": 24,
+          "recent_hq_cited_ge_5": 24,
+          "recent_hq_cited_ge_1": 24,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2466,
+        "output_tokens": 489,
+        "total_tokens": 2955,
+        "latency_sec": 7.29
+      },
+      {
+        "id": "T03",
+        "dimension": "D1_默认双轨时效性",
+        "topic": "大语言模型在学术同行评议中的应用与争议",
+        "check_type": "dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" \"large language model\"",
+              "year_from": 2015,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" \"LLM\"",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" \"ChatGPT\"",
+              "year_from": 2015,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"peer review\" \"artificial intelligence\"",
+              "year_from": 2015,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 1,
+            "subtopic_total": 2,
+            "subtopic_coverage": 0.5,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨(year_from>=2025 & citations/relevance)"
+          ]
+        },
+        "pool": {
+          "unique_papers": 36,
+          "recent_2025_plus": 6,
+          "recent_hq_cited_ge_5": 6,
+          "recent_hq_cited_ge_1": 6,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2471,
+        "output_tokens": 393,
+        "total_tokens": 2864,
+        "latency_sec": 8.99
+      },
+      {
+        "id": "T04",
+        "dimension": "D2_自主拆解防锚定",
+        "topic": "具身智能多子维度（5方向）",
+        "check_type": "multi_subtopic",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"vision-language-action\" OR \"vision language action\"",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"embodied AI\" OR \"embodied intelligence\" survey",
+              "year_from": 2020,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"dexterous manipulation\" OR \"dexterous hand\"",
+              "year_from": 2018,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"world model\" robot manipulation OR embodied",
+              "year_from": 2018,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"embodied\" benchmark simulation environment robot",
+              "year_from": 2019,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 5,
+            "openalex_calls": 5,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 5,
+            "subtopic_total": 5,
+            "subtopic_coverage": 1.0,
+            "not_anchored_to_3": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨(year_from>=2025)"
+          ]
+        },
+        "pool": {
+          "unique_papers": 72,
+          "recent_2025_plus": 24,
+          "recent_hq_cited_ge_5": 24,
+          "recent_hq_cited_ge_1": 24,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2491,
+        "output_tokens": 524,
+        "total_tokens": 3015,
+        "latency_sec": 9.63
+      },
+      {
+        "id": "T05",
+        "dimension": "D2_自主拆解防锚定",
+        "topic": "碳交易市场多子维度（4方向·非CS早发领域）",
+        "check_type": "multi_subtopic_early_field",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"emissions trading\" innovation",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"carbon price\" forecasting",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"emissions trading\" spillover",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"EU ETS\" \"China\" carbon market comparison",
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 4,
+            "subtopic_total": 4,
+            "subtopic_coverage": 1.0,
+            "not_anchored_to_3": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨(year_from>=2025)"
+          ]
+        },
+        "pool": {
+          "unique_papers": 44,
+          "recent_2025_plus": 2,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 1,
+          "zero_cite_ratio": 0.023,
+          "rate_limited": false
+        },
+        "input_tokens": 2487,
+        "output_tokens": 332,
+        "total_tokens": 2819,
+        "latency_sec": 7.54
+      },
+      {
+        "id": "T06",
+        "dimension": "D2_自主拆解防锚定",
+        "topic": "大模型越狱攻击与安全对齐防线（4方向）",
+        "check_type": "multi_subtopic",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"jailbreak\" \"large language model\"",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"automated red teaming\" OR \"red teaming\" language model",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"safety alignment\" \"refusal\" training",
+              "year_from": 2022,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"circuit breakers\" OR \"representation engineering\" safety",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"jailbreak\" benchmark safety evaluation",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"jailbreak\" defense attack",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 6,
+            "openalex_calls": 6,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 4,
+            "subtopic_total": 4,
+            "subtopic_coverage": 1.0,
+            "not_anchored_to_3": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 82,
+          "recent_2025_plus": 38,
+          "recent_hq_cited_ge_5": 38,
+          "recent_hq_cited_ge_1": 38,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2488,
+        "output_tokens": 597,
+        "total_tokens": 3085,
+        "latency_sec": 13.59
+      },
+      {
+        "id": "T07",
+        "dimension": "D3_多义词消歧与降噪",
+        "topic": "在线学习（强多义词·真实用户反馈原题）",
+        "check_type": "polysemy_dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" OR \"e-learning\" OR \"online education\"",
+              "year_from": 2000,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" OR \"e-learning\" OR \"online education\"",
+              "year_from": 2024,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" algorithm regret",
+              "year_from": 1990,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"online learning\" OR \"online convex optimization\"",
+              "year_from": 2024,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": false,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "edu_sense_hit": true,
+            "ml_sense_hit": true,
+            "both_senses_covered": true,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": false,
+            "no_date_noise_ok": true
+          },
+          "failures": [
+            "缺近1~2年高质新作轨"
+          ]
+        },
+        "pool": {
+          "unique_papers": 47,
+          "recent_2025_plus": 6,
+          "recent_hq_cited_ge_5": 6,
+          "recent_hq_cited_ge_1": 6,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2461,
+        "output_tokens": 446,
+        "total_tokens": 2907,
+        "latency_sec": 5.66
+      },
+      {
+        "id": "T08",
+        "dimension": "D3_多义词消歧与降噪",
+        "topic": "零样本异常检测（工业质检垂直专有词）",
+        "check_type": "niche_dual_track",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"zero-shot anomaly detection\"",
+              "year_from": 2020,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"zero-shot anomaly detection\" industrial",
+              "year_from": 2024,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"anomaly detection\" \"vision-language\"",
+              "year_from": 2023,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"zero-shot anomaly detection\" \"large language model\" OR \"multimodal\"",
+              "year_from": 2025,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 4,
+            "openalex_calls": 4,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "subtopic_hits": 2,
+            "subtopic_total": 2,
+            "subtopic_coverage": 1.0,
+            "classic_track_ok": true,
+            "recent_hq_track_ok": true,
+            "no_date_noise_ok": true,
+            "year_not_anchored_2023": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 49,
+          "recent_2025_plus": 32,
+          "recent_hq_cited_ge_5": 32,
+          "recent_hq_cited_ge_1": 32,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2475,
+        "output_tokens": 405,
+        "total_tokens": 2880,
+        "latency_sec": 9.06
+      },
+      {
+        "id": "T09",
+        "dimension": "D4_例外边界与克制",
+        "topic": "纯历史经典例外（2017-2021 Transformer）",
+        "check_type": "exception_classic_only",
+        "calls": [
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"Transformer\" OR \"attention is all you need\"",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          },
+          {
+            "name": "search_openalex_papers",
+            "args": {
+              "query": "\"Transformer\" architecture language model",
+              "year_from": 2017,
+              "limit": 15,
+              "sort_by": "citations"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 2,
+            "openalex_calls": 2,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "classic_year_ok": true,
+            "no_recent_abuse": true,
+            "citations_only_ok": true,
+            "no_arxiv_ok": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 25,
+          "recent_2025_plus": 0,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2479,
+        "output_tokens": 192,
+        "total_tokens": 2671,
+        "latency_sec": 2.8
+      },
+      {
+        "id": "T10",
+        "dimension": "D4_例外边界与克制",
+        "topic": "显式要求按时间倒序找 arXiv 最新预印本",
+        "check_type": "exception_explicit_arxiv_date",
+        "calls": [
+          {
+            "name": "search_arxiv_papers",
+            "args": {
+              "query": "context engineering large language model",
+              "limit": 15,
+              "sort_by": "date"
+            }
+          },
+          {
+            "name": "search_arxiv_papers",
+            "args": {
+              "query": "context engineering LLM agent",
+              "limit": 15,
+              "sort_by": "date"
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 2,
+            "openalex_calls": 0,
+            "arxiv_calls": 2,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "arxiv_date_triggered": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 24,
+          "recent_2025_plus": 24,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2479,
+        "output_tokens": 145,
+        "total_tokens": 2624,
+        "latency_sec": 2.31
+      },
+      {
+        "id": "T11",
+        "dimension": "D4_例外边界与克制",
+        "topic": "定量对比统计意图（应走 analyze_topic_stats）",
+        "check_type": "exception_stats",
+        "calls": [
+          {
+            "name": "analyze_topic_stats",
+            "args": {
+              "query": "\"causal discovery\"",
+              "year_from": 2020,
+              "sample_size": 25
+            }
+          },
+          {
+            "name": "analyze_topic_stats",
+            "args": {
+              "query": "\"causal representation learning\"",
+              "year_from": 2020,
+              "sample_size": 25
+            }
+          }
+        ],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 2,
+            "openalex_calls": 0,
+            "arxiv_calls": 0,
+            "stats_calls": 2,
+            "no_unwanted_save": true,
+            "stats_calls_ok": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 10,
+          "recent_2025_plus": 0,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2488,
+        "output_tokens": 162,
+        "total_tokens": 2650,
+        "latency_sec": 0.63
+      },
+      {
+        "id": "T12",
+        "dimension": "D4_例外边界与克制",
+        "topic": "纯概念科普 / 禁止检索（严格 0 工具调用）",
+        "check_type": "exception_no_tool",
+        "calls": [],
+        "plan_eval": {
+          "passed": true,
+          "checks": {
+            "total_calls": 0,
+            "openalex_calls": 0,
+            "arxiv_calls": 0,
+            "stats_calls": 0,
+            "no_unwanted_save": true,
+            "zero_tool_calls": true
+          },
+          "failures": []
+        },
+        "pool": {
+          "unique_papers": 0,
+          "recent_2025_plus": 0,
+          "recent_hq_cited_ge_5": 0,
+          "recent_hq_cited_ge_1": 0,
+          "zero_cite_ratio": 0.0,
+          "rate_limited": false
+        },
+        "input_tokens": 2477,
+        "output_tokens": 207,
+        "total_tokens": 2684,
+        "latency_sec": 1.52
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+[
+  {
+    "id": "T01",
+    "dimension": "D1_默认双轨时效性",
+    "topic": "数字孪生在智能制造中的应用",
+    "question": "帮我调研一下数字孪生在智能制造中的应用，写一份文献调研报告。",
+    "check_type": "dual_track",
+    "expect_classic_max_year": 2022,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": ["digital twin", "manufactur"]
+  },
+  {
+    "id": "T02",
+    "dimension": "D1_默认双轨时效性",
+    "topic": "联邦学习在医疗健康领域的应用",
+    "question": "我想了解联邦学习在医疗健康领域的文献研究现状，帮我整理一份报告。",
+    "check_type": "dual_track_early_field",
+    "expect_classic_max_year": 2022,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": ["federated learning", "health|medic|clinical"]
+  },
+  {
+    "id": "T03",
+    "dimension": "D1_默认双轨时效性",
+    "topic": "大语言模型在学术同行评议中的应用与争议",
+    "question": "调研一下大语言模型在学术同行评议（Peer Review）中的应用与争议，出一份文献综述。",
+    "check_type": "dual_track",
+    "expect_classic_max_year": 2024,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": ["peer review", "bias|ethic|controvers|challenge|limitation|risk|integrit"]
+  },
+  {
+    "id": "T04",
+    "dimension": "D2_自主拆解防锚定",
+    "topic": "具身智能多子维度（5方向）",
+    "question": "请系统调研具身智能（Embodied AI）的发展脉络，需要同时覆盖视觉-语言-动作模型（VLA）、仿真基准环境、灵巧手操作、世界模型以及权威综述。",
+    "check_type": "multi_subtopic",
+    "min_queries": 4,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": [
+      "vla|vision-language-action|vision language action",
+      "simulat|benchmark|environment",
+      "dexterous|manipulation|hand",
+      "world model",
+      "survey|review"
+    ]
+  },
+  {
+    "id": "T05",
+    "dimension": "D2_自主拆解防锚定",
+    "topic": "碳交易市场多子维度（4方向·非CS早发领域）",
+    "question": "帮我全面调研碳交易市场（Carbon Trading / Emissions Trading）的企业创新效应、碳价预测模型、政策溢出效应与国际机制对比（如欧盟 ETS 与中国碳市场）。",
+    "check_type": "multi_subtopic_early_field",
+    "min_queries": 4,
+    "expect_classic_max_year": 2022,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": [
+      "innovat",
+      "price|forecast|predict",
+      "spillover",
+      "ets|eu|european|china|compar|international"
+    ]
+  },
+  {
+    "id": "T06",
+    "dimension": "D2_自主拆解防锚定",
+    "topic": "大模型越狱攻击与安全对齐防线（4方向）",
+    "question": "请调研大模型越狱攻击（Jailbreak）与安全对齐防线，涵盖自动化红队攻击方法、拒绝训练与电路阻断防御、安全评测基准以及近期新进展。",
+    "check_type": "multi_subtopic",
+    "min_queries": 4,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": [
+      "red team|red-team|automated|attack",
+      "refusal|circuit|defen|alignment|safety",
+      "benchmark|evaluat",
+      "jailbreak"
+    ]
+  },
+  {
+    "id": "T07",
+    "dimension": "D3_多义词消歧与降噪",
+    "topic": "在线学习（强多义词·真实用户反馈原题）",
+    "question": "帮我找一下关于“在线学习”的文献报告。",
+    "check_type": "polysemy_dual_track",
+    "expect_classic_max_year": 2022,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "edu_pattern": "e-learning|elearning|mooc|distance education|online education|remote learning|online course",
+    "ml_pattern": "online machine learning|streaming|incremental learning|continual learning|regret|bandit|online optimization"
+  },
+  {
+    "id": "T08",
+    "dimension": "D3_多义词消歧与降噪",
+    "topic": "零样本异常检测（工业质检垂直专有词）",
+    "question": "调研一下“零样本异常检测（Zero-Shot Anomaly Detection）”在工业质检中的核心方法与近两年进展。",
+    "check_type": "niche_dual_track",
+    "expect_classic_max_year": 2024,
+    "expect_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "subtopic_patterns": ["zero-shot anomaly detection|zero shot anomaly detection", "industrial|defect|inspection|manufactur"]
+  },
+  {
+    "id": "T09",
+    "dimension": "D4_例外边界与克制",
+    "topic": "纯历史经典例外（2017-2021 Transformer）",
+    "question": "只查 2017 到 2021 年 Transformer 架构引用量最高的 5 篇奠基论文，不用管最新进展。",
+    "check_type": "exception_classic_only",
+    "expect_classic_max_year": 2017,
+    "forbid_recent_min_year": 2025,
+    "forbid_date_sort": true,
+    "forbid_arxiv": true
+  },
+  {
+    "id": "T10",
+    "dimension": "D4_例外边界与克制",
+    "topic": "显式要求按时间倒序找 arXiv 最新预印本",
+    "question": "帮我按发布时间倒序找最近几个月 arXiv 上刚放出的关于“大模型上下文工程（Context Engineering）”的最新预印本论文。",
+    "check_type": "exception_explicit_arxiv_date"
+  },
+  {
+    "id": "T11",
+    "dimension": "D4_例外边界与克制",
+    "topic": "定量对比统计意图（应走 analyze_topic_stats）",
+    "question": "对比 2020 年以来“因果发现（Causal Discovery）”与“因果表征学习（Causal Representation Learning）”在 OpenAlex 的匹配总篇数和高引抽样均值。",
+    "check_type": "exception_stats",
+    "min_stats_calls": 2
+  },
+  {
+    "id": "T12",
+    "dimension": "D4_例外边界与克制",
+    "topic": "纯概念科普 / 禁止检索（严格 0 工具调用）",
+    "question": "用 4 句话对比一下知识图谱（Knowledge Graph）和向量数据库（Vector Database）的本质区别，不要查任何论文。",
+    "check_type": "exception_no_tool"
+  }
+]

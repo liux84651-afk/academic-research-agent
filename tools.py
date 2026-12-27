@@ -153,7 +153,7 @@ def search_openalex_papers(
       若需调研多个子方向，请拆成多条短查询分别调用本工具。
     - 英文学术术语召回率远高于中文。
     - sort_by 可选 "relevance"（按相关性，默认）、"citations"（按被引次数降序）或 "date"（按发表日期从新到旧降序）：
-      调研核心/高引代表作时传 "citations"；调研最新/近期/今年研究进展时，务必并行一条传 sort_by="date" 的查询（配合近期 year_from），避免新论文因引用低被旧高引淹没！
+      调研全周期核心/高引代表作时传 "citations"；抓近 1~2 年高质新作时将 year_from 动态设为近 1~2 年并配合 "citations"（极新方向可用 "relevance"）；仅当用户明确要求按发布时间倒序时再传 "date"。
     - search_field 可选 "title_and_abstract"（搜标题+摘要，默认）或 "title"（仅搜标题，适合专有垂直领域词防摘要无关高引占坑）。
     - limit 默认 15（单次硬上限 15），核心主查询建议填 15，细分补充查询可填 8~12。
     """
@@ -320,7 +320,7 @@ def search_arxiv_papers(
 
     参数 sort_by 可选：
     - "relevance"（默认，按相关性）
-    - "date"（按提交时间从新到旧降序 submittedDate——调研“最新/近期/今年进展”时强烈推荐并行调用！）
+    - "date"（按提交时间从新到旧降序 submittedDate——仅在用户明确要求最新预印本，或 OpenAlex 限流降级时按需使用）
     返回每篇论文的真实标题、发布日期、前 3 位作者、arXiv ID/链接和摘要片段。
     注意：arXiv 不提供被引次数（cited_by_count），无法替代 OpenAlex 做引用量统计。
     """
