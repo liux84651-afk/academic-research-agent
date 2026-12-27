@@ -2,6 +2,8 @@
 
 > 面向科研调研与科技情报分析的 **「可控、可溯源、可评测」** 多源学术研究智能体。
 > 结合情报学布尔检索方法论与 **Workflow 包裹 Agent（Hybrid）** 架构，完整走通 **PRD 定义 → 原型搭建 → 自动化评测（Evals）→ Bad Case 归因迭代** 闭环。
+>
+> **在线体验 Demo**：https://academic-research-agent-dwmv.onrender.com/ （每人每日免费体验 3 轮，支持填入自有 DeepSeek Key 解锁不限次；若闲置休眠，首次打开约需 30～50 秒自动唤醒）
 
 ---
 
