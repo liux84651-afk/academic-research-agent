@@ -8,9 +8,9 @@
 ## 一、核心亮点
 
 * **Hybrid 混合编排（LangGraph）**：采用单智能体 ReAct 循环处理灵活的检索与综合推理，同时在输出前挂载确定性 **`verify_citations` 强制引用核查节点**——未在工具原文中出现过的 DOI 会自动拦截并打回重写（最多 2 次）。
-* **定性检索与定量计算分离**：拆解 4 个正交 `@tool`——OpenAlex 布尔检索、Python 精确统计（均值/中位数/年份分布，杜绝模型口算出错）、arXiv 预印本降级容灾检索、受限目录 Markdown 归档。
+* **定性检索与定量计算分离**：拆解 4 个正交 `@tool`——OpenAlex 布尔检索、Python 精确统计（均值/中位数/年份分布，杜绝模型口算出错）、arXiv 预印本备用检索、受限目录 Markdown 归档。
 * **多轮记忆与评测隔离**：交互模式使用 `MemorySaver` + `thread_id` 支持多轮追问与对话持久化；自动化评测模式强制无状态隔离（`use_memory=False`），防止题目串台。
-* **数据与 Trace 驱动的策略迭代**：内置轻量级 Trace 统计（轮次、响应延迟、Input/Output Tokens、工具参数与核查状态），真实记录 V1 → V3.1 量化收益。
+* **数据与 Trace 驱动的策略迭代**：内置轻量级 Trace 统计（轮次、响应延迟、Input/Output Tokens、工具参数与核查状态），真实记录 V1 → V4 量化收益；公网部署默认内置**每人每日 3 轮 + Token 上限与全站熔断护栏**，支持访客填入自有 Key 解锁不限次体验。
 
 ---
 
@@ -35,7 +35,8 @@ flowchart TD
 | **V1 → V2 限流止损** | 遇 OpenAlex HTTP 429 后模型盲目扩词连撞 **6 轮 / 11,036 Token / 11.62s**，且回答误报调用次数 | 工具返回结构化 `rate_limit` + `stop_retrying: true`，Prompt 严格区分 `no_results` 与 `rate_limit`；审计计数收归 Trace 代码 | 轮次 **6 → 2（↓66.7%）**<br>延迟 **11.62s → 4.73s（↓59.3%）**<br>无效 Token **11,036 → 3,336（↓69.8%）** |
 | **V2 → V3 布尔降噪** | 宽查询 `search` 匹配 **540,644 篇**；裸词 `shared manufacturing` 匹配 **28,497 篇**且被 *shift-share* 污染导致统计不可用；8 词长 Query 返回 0 篇 | 改用 `title_and_abstract.search`；在 `@tool` Docstring 与 Prompt 中明确**首轮学术同义词 `OR` + 双引号短语 + 短查询规范** | 同口径（`year_from=2020`）噪声池 **28,497 → 626 篇（↓97.8%）**，定量统计恢复可用（中位数 **59.0**）并找回 145/175 引奠基文献 |
 | **V3 评估器纠偏** | 首轮运行 10 题 `eval.py` 误判 6 题 FAIL（通过率 **40%**） | Error Analysis 排查发现正则黏连中文右括号 `）`、反引号 `` ` `` 与通配符 `arxiv.*` 造成评估器假阳性 | 收紧正则并跳过通配符后还原真实基线：**10/10 通过、56/56 DOI 零编造** |
-| **V3.1 混合编排** | 纯 Prompt 约束长上下文下仍存在幻觉风险 | 在 LangGraph 中新增确定性 `verify_citations` 节点与自动打回重写回路 | 实现代码级引用防伪硬护栏 |
+| **V3.1 混合编排** | 纯 Prompt 约束长上下文下仍存在幻觉风险 | 在 LangGraph 中新增确定性 `verify_citations` 节点与自动打回重写回路 | 实现代码级引用防伪硬护栏，累计 **253/253 真实 DOI 零编造** |
+| **V3 → V4 检索调优** | 80 篇核心论文组件级检索基线 71.2%，存在词形写死与限定词过窄 | 提炼通用词形/缩写解耦原则 + 新增 `search_field="title"` 开关与 `limit=15` | 80 篇核心论文召回 **71.2% → 83.8%（+12.6%）**<br>主题达标率 **60% → 90%** · 单次评测 Token **↓92.6%** |
 
 ---
 
@@ -53,14 +54,20 @@ flowchart TD
 
 ```text
 my_agent/
-├── app.py                   # Streamlit 多会话极简工作台（支持最近对话、流式实时停止、评测看板）
+├── app.py                   # Streamlit 多会话极简工作台（支持最近对话、流式实时停止、3 轮公网限额、评测看板）
+├── quota_guard.py           # 公网用量护栏（单访客每日 3 轮 / Token 上限 + 全站每日安全熔断）
 ├── agent.py                 # LangGraph Hybrid 编排层（StateGraph + MemorySaver + verify_citations）
-├── tools.py                 # 4 个 @tool 工具（OpenAlex 检索/统计、arXiv 容灾降级、安全导出 .md）
+├── tools.py                 # 4 个 @tool 工具（OpenAlex 检索/统计、arXiv 备用检索、安全导出 .md）
 ├── main.py                  # 从零手写的原生 while ReAct + 并行 tool_calls 验证原型
+├── requirements.txt         # Streamlit Community Cloud 一键部署依赖清单
+├── .streamlit/config.toml   # 浅色主题与精简界面配置
 ├── eval/
 │   ├── eval_dataset.json    # 10 道 L1~L4 分层评测集
-│   ├── eval.py              # 确定性自动评测脚本（工具校验 + DOI 溯源核查 + 效率统计）
-│   └── eval_report.json     # 最新评测成绩单与明细
+│   ├── eval.py              # 端到端确定性自动评测脚本（工具校验 + DOI 溯源核查 + 效率统计）
+│   ├── eval_report.json     # 最新端到端评测成绩单与明细
+│   ├── core_papers_dataset.json      # 10 主题 × 8 篇 OpenAlex 核验核心论文基准（80 篇）
+│   ├── eval_retrieval_component.py   # 4.5 组件级检索评测脚本（剥离长报告，Token ↓92.6%）
+│   └── retrieval_component_report.json # 最新 V4 检索模块专项评测成绩单（83.8% 召回 / 90% 达标）
 ├── PRD.md                   # AI Agent 产品需求与模型策略评测文档
 └── .env.example             # 环境变量配置模板（不含真实密钥）
 ```

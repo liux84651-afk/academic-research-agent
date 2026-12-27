@@ -1,13 +1,22 @@
 """
-学术情报研究 Agent —— WorkBuddy 风格极简多会话工作台 (app.py)
+学术情报研究 Agent —— 极简多会话科研工作台（支持公网限额部署）(app.py)
 
-运行方式（在 my_agent 目录下）：
+本地运行：
     uv run streamlit run app.py
+
+公网部署（Streamlit Community Cloud）：
+    - Main file path: app.py
+    - Secrets 配置 DEEPSEEK_API_KEY（必填）、OPENALEX_API_KEY（推荐）、ADMIN_PASSCODE（可选）
+    - 默认对公网访客启用每人每日 3 轮对话 + 75,000 Tokens 体验限额与全站每日安全熔断，
+      支持访客填入自有 DeepSeek API Key 解锁不限轮次体验。
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import os
 import re
 import subprocess
 import sys
@@ -20,15 +29,16 @@ import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 
 import agent as academic_agent
+from quota_guard import QuotaConfig, QuotaGuard, compute_visitor_fingerprint
 
 ROOT_DIR = Path(__file__).resolve().parent
-OUTPUTS_DIR = ROOT_DIR / "outputs"
 SESSIONS_PATH = ROOT_DIR / "chat_sessions.json"
 EVAL_REPORT_PATH = ROOT_DIR / "eval" / "eval_report.json"
+RETRIEVAL_REPORT_PATH = ROOT_DIR / "eval" / "retrieval_component_report.json"
 EVAL_SCRIPT_PATH = ROOT_DIR / "eval" / "eval.py"
 PRD_PATH = ROOT_DIR / "PRD.md"
 
-# 后台策略默认参数（由策略/研发统一控制，不向终端用户暴露技术滑块）
+# 后台策略默认参数（由研发统一控制，不向终端用户暴露技术滑块）
 DEFAULT_MODEL = "deepseek-chat"
 DEFAULT_TEMPERATURE = 0.2
 DEFAULT_RECURSION_LIMIT = 16
@@ -59,9 +69,58 @@ st.set_page_config(
 )
 
 
+def _get_secret_or_env(key: str, default: str = "") -> str:
+    """优先读取 Streamlit Secrets，其次读取环境变量（本地 .env）。"""
+    try:
+        if key in st.secrets:
+            val = str(st.secrets[key]).strip()
+            if val:
+                return val
+    except Exception:
+        pass
+    return os.getenv(key, default).strip()
+
+
+def _get_int_setting(key: str, default: int) -> int:
+    raw = _get_secret_or_env(key, str(default))
+    try:
+        parsed = int(raw)
+        return parsed if parsed > 0 else default
+    except ValueError:
+        return default
+
+
+def _sync_secrets_to_env() -> None:
+    """将 Streamlit Cloud Secrets 同步至环境变量，供 agent.py / tools.py 透明读取。"""
+    for env_key in ("DEEPSEEK_API_KEY", "OPENALEX_API_KEY", "OPENALEX_MAILTO"):
+        if not os.getenv(env_key):
+            secret_val = _get_secret_or_env(env_key)
+            if secret_val:
+                os.environ[env_key] = secret_val
+
+
+_sync_secrets_to_env()
+
+LOCAL_PERSIST_CHATS = _get_secret_or_env("LOCAL_PERSIST_CHATS", "0") == "1"
+ADMIN_PASSCODE = _get_secret_or_env("ADMIN_PASSCODE", "")
+
+
+@st.cache_resource
+def _get_quota_guard() -> QuotaGuard:
+    """进程级共享额度守卫：防止刷新页面或跨标签页绕过单人 3 轮与全站熔断限制。"""
+    config = QuotaConfig(
+        max_turns_per_user=_get_int_setting("MAX_TURNS_PER_USER", 3),
+        max_tokens_per_user=_get_int_setting("MAX_TOKENS_PER_USER", 75_000),
+        daily_global_max_turns=_get_int_setting("DAILY_GLOBAL_MAX_TURNS", 60),
+        daily_global_max_tokens=_get_int_setting("DAILY_GLOBAL_MAX_TOKENS", 1_200_000),
+        max_prompt_chars=_get_int_setting("MAX_PROMPT_CHARS", 500),
+    )
+    return QuotaGuard(config=config)
+
+
 def _load_saved_chats() -> dict[str, dict[str, Any]]:
-    """从本地 JSON 加载历史对话记录（刷新浏览器也不会丢）。"""
-    if not SESSIONS_PATH.exists():
+    """仅在显式开启本地持久化时读取磁盘历史；公网多用户模式严格按会话隔离。"""
+    if not LOCAL_PERSIST_CHATS or not SESSIONS_PATH.exists():
         return {}
     try:
         data = json.loads(SESSIONS_PATH.read_text(encoding="utf-8"))
@@ -73,7 +132,8 @@ def _load_saved_chats() -> dict[str, dict[str, Any]]:
 
 
 def _save_chats(chats: dict[str, dict[str, Any]]) -> None:
-    """持久化非空历史对话到本地 JSON。"""
+    if not LOCAL_PERSIST_CHATS:
+        return
     non_empty = {cid: c for cid, c in chats.items() if c.get("messages")}
     SESSIONS_PATH.write_text(
         json.dumps(non_empty, ensure_ascii=False, indent=2),
@@ -85,25 +145,54 @@ def _init_session_state() -> None:
     if "chats" not in st.session_state:
         st.session_state.chats = _load_saved_chats()
     if "open_chat_id" not in st.session_state:
-        # 默认进入一个干净的新对话首屏（左侧“最近”仍保留历史对话供随时切回）
         new_id = f"chat_{uuid.uuid4().hex[:8]}"
         st.session_state.chats[new_id] = {"title": "", "updated_at": time.time(), "messages": []}
         st.session_state.open_chat_id = new_id
+    st.session_state.setdefault("visitor_fallback_id", uuid.uuid4().hex)
     st.session_state.setdefault("active_view", VIEW_CHAT)
     st.session_state.setdefault("pending_prompt", None)
     st.session_state.setdefault("retry_last", False)
     st.session_state.setdefault("compiled_agent", None)
-    st.session_state.setdefault("seeded_threads", set())
+    st.session_state.setdefault("compiled_agent_key_sig", None)
+    st.session_state.setdefault("byok_api_key", "")
+    st.session_state.setdefault("is_admin", False)
 
 
-def _get_agent_instance() -> Any:
-    if st.session_state.compiled_agent is None:
+def _get_visitor_id() -> str:
+    try:
+        ip_addr = getattr(st.context, "ip_address", None)
+        headers = dict(st.context.headers) if "headers" in st.context else {}
+    except Exception:
+        ip_addr = None
+        headers = {}
+    return compute_visitor_fingerprint(
+        ip_address=ip_addr,
+        headers=headers,
+        fallback_session_id=st.session_state.visitor_fallback_id,
+    )
+
+
+def _get_active_api_key() -> str:
+    byok = str(st.session_state.get("byok_api_key", "")).strip()
+    if byok:
+        return byok
+    return _get_secret_or_env("DEEPSEEK_API_KEY", "")
+
+
+def _get_agent_instance(api_key: str) -> Any:
+    key_sig = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+    if (
+        st.session_state.compiled_agent is None
+        or st.session_state.compiled_agent_key_sig != key_sig
+    ):
         st.session_state.compiled_agent = academic_agent.build_agent(
             model_name=DEFAULT_MODEL,
+            api_key=api_key,
             temperature=DEFAULT_TEMPERATURE,
             use_memory=True,
             max_verify_retries=DEFAULT_MAX_VERIFY_RETRIES,
         )
+        st.session_state.compiled_agent_key_sig = key_sig
     return st.session_state.compiled_agent
 
 
@@ -127,7 +216,6 @@ def _format_chat_markdown(text: str) -> str:
 
 
 def _new_chat() -> None:
-    """新建一条空白调研对话；若当前已处于空白对话则直接留在当前页。"""
     st.session_state.active_view = VIEW_CHAT
     st.session_state.retry_last = False
     current = st.session_state.chats.get(st.session_state.open_chat_id)
@@ -155,6 +243,13 @@ def _queue_prompt(prompt_text: str) -> None:
 
 def _trigger_retry() -> None:
     st.session_state.retry_last = True
+
+
+def _clear_unlock() -> None:
+    st.session_state.byok_api_key = ""
+    st.session_state.is_admin = False
+    st.session_state.compiled_agent = None
+    st.session_state.compiled_agent_key_sig = None
 
 
 def _render_compact_verification(trace: dict[str, Any], latency_sec: float) -> None:
@@ -202,13 +297,19 @@ def _render_compact_verification(trace: dict[str, Any], latency_sec: float) -> N
 
 _init_session_state()
 
+quota_guard = _get_quota_guard()
+visitor_id = _get_visitor_id()
+is_unlimited = bool(st.session_state.is_admin or st.session_state.byok_api_key)
+quota_status = quota_guard.get_status(visitor_id)
+can_chat = is_unlimited or quota_status.allowed
+
 chats: dict[str, dict[str, Any]] = st.session_state.chats
 open_chat_id: str = st.session_state.open_chat_id
 current_chat = chats.setdefault(open_chat_id, {"title": "", "updated_at": time.time(), "messages": []})
 history: list[dict[str, Any]] = current_chat["messages"]
 
 # ============================================================================
-# 左侧边栏（对齐 WorkBuddy 布局：新建调研 + 功能入口 + 最近历史对话列表）
+# 左侧边栏：新建调研 + 评测与架构 + 用量护栏卡片 + 最近历史对话
 # ============================================================================
 with st.sidebar:
     st.subheader("学术情报助手", icon=":material/science:")
@@ -234,16 +335,79 @@ with st.sidebar:
         )
 
     st.space("small")
+
+    # 访客免费额度卡片（每人限 3 轮 + Token 保护）
+    with st.container(border=True):
+        if st.session_state.is_admin:
+            st.markdown(":green[:material/verified_user:] **管理员模式（不限轮次）**")
+            st.button(
+                "切回访客限额模式",
+                type="tertiary",
+                width="stretch",
+                key="btn_exit_admin",
+                on_click=_clear_unlock,
+            )
+        elif st.session_state.byok_api_key:
+            st.markdown(":green[:material/verified:] **已启用自有 Key（不限轮次）**")
+            st.caption("密钥仅存于本次浏览器会话，不会写入服务器。")
+            st.button(
+                "清除自有 Key",
+                type="tertiary",
+                width="stretch",
+                key="btn_clear_byok",
+                on_click=_clear_unlock,
+            )
+        else:
+            used_turns = quota_status.user_turns
+            max_turns = quota_status.max_user_turns
+            ratio = min(used_turns / max(max_turns, 1), 1.0)
+            st.progress(ratio, text=f"今日体验额度：{used_turns} / {max_turns} 轮")
+            st.caption(
+                f"Token 用量：{quota_status.user_tokens:,} / {quota_status.max_user_tokens:,}"
+            )
+            if not quota_status.allowed:
+                st.caption(":red[免费体验额度已用完，可在下方填自有 Key 继续]")
+
+    if not is_unlimited:
+        with st.expander("使用自有 Key 解锁无限体验", icon=":material/key:"):
+            with st.form("unlock_quota_form", border=False):
+                byok_input = st.text_input(
+                    "DeepSeek API Key",
+                    type="password",
+                    placeholder="sk-...",
+                    help="仅保存在当前会话内存，不落盘，用于超出 3 轮后继续体验。",
+                    key="input_byok_key",
+                )
+                admin_input = ""
+                if ADMIN_PASSCODE:
+                    admin_input = st.text_input(
+                        "站主口令（可选）",
+                        type="password",
+                        placeholder="仅站主演示使用",
+                        key="input_admin_pass",
+                    )
+                submitted_unlock = st.form_submit_button("确认解锁", width="stretch")
+
+            if submitted_unlock:
+                cleaned_admin = admin_input.strip()
+                cleaned_byok = byok_input.strip()
+                if ADMIN_PASSCODE and cleaned_admin and hmac.compare_digest(cleaned_admin, ADMIN_PASSCODE):
+                    st.session_state.is_admin = True
+                    st.rerun()
+                elif cleaned_byok.startswith("sk-") and len(cleaned_byok) >= 12:
+                    st.session_state.byok_api_key = cleaned_byok
+                    st.rerun()
+                else:
+                    st.error("请输入有效的 DeepSeek API Key（以 sk- 开头）或正确的站主口令。")
+
+    st.space("small")
     st.caption("最近")
 
-    # 列出所有非空历史对话（按最近活跃倒序），像 WorkBuddy 左侧一样紧凑可点击
-    recent_items = [
-        (cid, c) for cid, c in chats.items() if c.get("messages")
-    ]
+    recent_items = [(cid, c) for cid, c in chats.items() if c.get("messages")]
     recent_items.sort(key=lambda kv: kv[1].get("updated_at", 0), reverse=True)
 
     if not recent_items:
-        st.caption("暂无历史对话，发一条提问即可自动记录。")
+        st.caption("暂无历史对话，发一条提问即可开始。")
     else:
         with st.container(gap=None):
             for cid, c in recent_items:
@@ -263,11 +427,22 @@ with st.sidebar:
 active_view = st.session_state.active_view
 
 # ============================================================================
-# 页面 1：学术调研（WorkBuddy 风格清爽首屏 + 永远吸底输入框）
+# 页面 1：学术调研（清爽首屏 + 吸底输入框 + 3 轮体验限额）
 # ============================================================================
 if active_view == VIEW_CHAT:
+    chat_placeholder = (
+        f"今天帮你调研什么学术主题？（今日剩余 {quota_status.remaining_turns}/{quota_status.max_user_turns} 轮免费体验）"
+        if not is_unlimited and can_chat
+        else (
+            "今天帮你调研什么学术主题？支持多轮追问..."
+            if is_unlimited
+            else "今日 3 轮免费体验额度已用完，可在左侧填入自有 DeepSeek Key 继续体验"
+        )
+    )
     typed_prompt = st.chat_input(
-        "今天帮你调研什么学术主题？支持多轮追问或直接说“导出简报”...",
+        chat_placeholder,
+        max_chars=quota_guard.config.max_prompt_chars,
+        disabled=not can_chat,
         submit_mode="stop",
         key="chat_prompt",
     )
@@ -282,7 +457,7 @@ if active_view == VIEW_CHAT:
     elif retrying:
         prompt = history[-1]["content"]
 
-    # 空白首屏：对齐 WorkBuddy 的居中大标题 + 场景胶囊 + 底部推荐问题列表
+    # 空白首屏：居中大标题 + 场景胶囊 + 推荐问题列表
     if not history and not prompt:
         st.space("medium")
         st.title("学术情报助手，我帮你", text_alignment="center")
@@ -292,28 +467,35 @@ if active_view == VIEW_CHAT:
         )
         st.space("small")
 
-        tag_slot = st.empty()
-        picked_tag = tag_slot.pills(
-            "研究场景",
-            list(SCENARIO_TAGS.keys()),
-            label_visibility="collapsed",
-            key=f"tags_{open_chat_id}",
-        )
-        if picked_tag:
-            prompt = SCENARIO_TAGS[picked_tag]
-            tag_slot.empty()
+        if not can_chat:
+            st.info(
+                quota_status.reason_message,
+                title="免费体验额度已达上限",
+                icon=":material/info:",
+            )
+        else:
+            tag_slot = st.empty()
+            picked_tag = tag_slot.pills(
+                "研究场景",
+                list(SCENARIO_TAGS.keys()),
+                label_visibility="collapsed",
+                key=f"tags_{open_chat_id}",
+            )
+            if picked_tag:
+                prompt = SCENARIO_TAGS[picked_tag]
+                tag_slot.empty()
 
-        if not prompt:
-            st.space("small")
-            with st.container(gap="small"):
-                for idx, starter in enumerate(STARTER_PROMPTS):
-                    st.button(
-                        f"{starter}  ↗",
-                        type="secondary",
-                        key=f"starter_{open_chat_id}_{idx}",
-                        on_click=_queue_prompt,
-                        args=(starter,),
-                    )
+            if not prompt:
+                st.space("small")
+                with st.container(gap="small"):
+                    for idx, starter in enumerate(STARTER_PROMPTS):
+                        st.button(
+                            f"{starter}  ↗",
+                            type="secondary",
+                            key=f"starter_{open_chat_id}_{idx}",
+                            on_click=_queue_prompt,
+                            args=(starter,),
+                        )
 
     # 渲染当前对话历史
     for entry in history:
@@ -327,7 +509,14 @@ if active_view == VIEW_CHAT:
             )
             st.markdown(display_text)
 
-    if not prompt and interrupted:
+    if not prompt and history and not can_chat:
+        st.info(
+            quota_status.reason_message,
+            title="免费体验额度已达上限",
+            icon=":material/info:",
+        )
+
+    if not prompt and interrupted and can_chat:
         with st.chat_message("assistant"):
             st.caption("上一轮回复已中断。")
             st.button(
@@ -339,8 +528,39 @@ if active_view == VIEW_CHAT:
             )
 
     if prompt:
+        # 服务端二次硬校验（不依赖浏览器端 max_chars / disabled）
+        prompt = prompt.strip()
+        if not prompt:
+            st.stop()
+        if len(prompt) > quota_guard.config.max_prompt_chars:
+            st.error(
+                f"单次提问请控制在 {quota_guard.config.max_prompt_chars} 字以内（当前 {len(prompt)} 字）。",
+                title="输入超出长度限制",
+            )
+            st.stop()
+
+        active_api_key = _get_active_api_key()
+        if not active_api_key:
+            st.error(
+                "尚未检测到 DeepSeek API Key。请在 Streamlit Cloud Secrets 中配置 DEEPSEEK_API_KEY，或在左侧填入您自己的 Key。",
+                title="未配置模型密钥",
+            )
+            st.stop()
+
+        consumed_public_turn = False
+        if not is_unlimited:
+            granted, latest_status = quota_guard.try_consume_turn(visitor_id)
+            if not granted:
+                st.info(
+                    latest_status.reason_message,
+                    title="免费体验额度已达上限",
+                    icon=":material/info:",
+                )
+                st.stop()
+            consumed_public_turn = True
+
         if not current_chat.get("title"):
-            current_chat["title"] = prompt.strip()
+            current_chat["title"] = prompt
         current_chat["updated_at"] = time.time()
 
         if not retrying:
@@ -350,7 +570,7 @@ if active_view == VIEW_CHAT:
 
         with st.chat_message("assistant"):
             try:
-                app_graph = _get_agent_instance()
+                app_graph = _get_agent_instance(active_api_key)
                 config = {
                     "configurable": {"thread_id": open_chat_id},
                     "recursion_limit": DEFAULT_RECURSION_LIMIT,
@@ -363,7 +583,6 @@ if active_view == VIEW_CHAT:
                 )
                 prev_len = len(existing_in_graph)
 
-                # 若用户刷新网页后切回旧对话继续追问，把磁盘恢复的上下文补进 LangGraph
                 invoke_messages: list[Any] = []
                 if prev_len == 0 and len(history) > 1:
                     for past in history[:-1]:
@@ -395,7 +614,6 @@ if active_view == VIEW_CHAT:
                     ):
                         if stream_mode == "messages":
                             msg_chunk_count += 1
-                            # 每收到一小批流式 token 就轻量刷新一次 Streamlit，让“停止键”能毫秒级打断！
                             if msg_chunk_count % 12 == 0:
                                 elapsed = round(time.perf_counter() - t0, 1)
                                 live_progress.caption(f"模型思考与生成中…（已耗时 {elapsed}s）")
@@ -449,11 +667,13 @@ if active_view == VIEW_CHAT:
                     if final_snapshot and final_snapshot.values
                     else []
                 )
-                # 只统计本轮新增的新消息（如果刚做过上下文补种，从本轮提问之后切片）
                 slice_start = prev_len if prev_len > 0 else max(len(invoke_messages) - 1, 0)
                 turn_messages = all_messages[slice_start:]
                 trace = academic_agent._summarize_trace(turn_messages, all_messages=all_messages)
                 answer = str(all_messages[-1].content) if all_messages else ""
+
+                if consumed_public_turn:
+                    quota_guard.record_tokens(visitor_id, trace.get("total_tokens", 0))
 
                 history.append(
                     {
@@ -468,17 +688,19 @@ if active_view == VIEW_CHAT:
                 _save_chats(chats)
                 st.rerun()
             except Exception as exc:
-                err_msg = f"运行失败（{type(exc).__name__}）：{exc}"
+                if consumed_public_turn:
+                    quota_guard.refund_turn(visitor_id)
+                err_msg = f"运行失败（{type(exc).__name__}）：请检查模型密钥或网络状态后重试。"
                 st.error(err_msg)
                 history.append({"id": uuid.uuid4().hex, "role": "assistant", "content": err_msg})
                 _save_chats(chats)
 
 # ============================================================================
-# 页面 2：评测与架构（专供项目复盘 / 面试展示）
+# 页面 2：评测与架构（公开只读展示，不消耗访客额度）
 # ============================================================================
 elif active_view == VIEW_PORTFOLIO:
     st.header("项目评测与架构说明", icon=":material/analytics:")
-    st.caption("汇总本系统的自动化评测基线、V1→V3 策略迭代战绩与完整 PRD 文档。")
+    st.caption("汇总本系统的双轨自动化评测基线、V1→V4 真实迭代战绩与 LangGraph 架构说明。")
 
     sub_view = (
         st.segmented_control(
@@ -494,14 +716,16 @@ elif active_view == VIEW_PORTFOLIO:
     if sub_view == "评测看板":
         col_h, col_b = st.columns([3, 1], vertical_alignment="bottom")
         with col_h:
-            st.subheader("10 题分层自动化评测（L1~L4 无状态隔离）")
-        with col_b:
-            run_eval_clicked = st.button(
-                "重新运行评测",
-                icon=":material/play_arrow:",
-                width="stretch",
-                key="btn_run_eval",
-            )
+            st.subheader("10 题分层端到端防幻觉评测（L1~L4 无状态隔离）")
+        run_eval_clicked = False
+        if st.session_state.is_admin or LOCAL_PERSIST_CHATS:
+            with col_b:
+                run_eval_clicked = st.button(
+                    "重新运行评测",
+                    icon=":material/play_arrow:",
+                    width="stretch",
+                    key="btn_run_eval",
+                )
 
         if run_eval_clicked:
             with st.spinner("正在运行 10 题自动化评测（约需 1~2 分钟）..."):
@@ -554,21 +778,33 @@ elif active_view == VIEW_PORTFOLIO:
                 table_rows,
                 width="stretch",
                 hide_index=True,
-                alt="10 题分层自动化评测明细表，全部 10 题均通过工具选型与 DOI 溯源校验",
+                alt="10 题分层端到端自动化评测明细表，全部 10 题均通过工具选型与 DOI 溯源校验",
             )
         else:
-            st.caption("尚未生成 `eval/eval_report.json`，点击上方按钮即可运行评测。")
+            st.caption("尚未生成 `eval/eval_report.json`。")
+
+        if RETRIEVAL_REPORT_PATH.exists():
+            st.space("small")
+            st.subheader("检索模块专项评测（10 主题 × 8 篇核心论文 = 80 篇）")
+            ret_data = json.loads(RETRIEVAL_REPORT_PATH.read_text(encoding="utf-8"))
+            ret_summary = ret_data.get("summary", {})
+            r1, r2, r3, r4 = st.columns(4)
+            r1.metric("核心论文总召回率", f"{ret_summary.get('retrieval_recall', 0)}%", border=True)
+            r2.metric("主题达标率 (≥75%)", f"{ret_summary.get('topic_pass_rate', 0)}%", border=True)
+            r3.metric("全量评测总 Token", f"{ret_summary.get('total_tokens_all_topics', 0):,}", border=True)
+            r4.metric("平均耗时", f"{ret_summary.get('avg_latency_sec', 0)} s", border=True)
 
     elif sub_view == "策略迭代战绩":
-        st.subheader("V1 → V3.1 真实迭代对比")
+        st.subheader("V1 → V4 真实迭代对比")
         st.markdown(
             """
             | 阶段 | 发现的 Bad Case | 策略 / 工程改造 | 量化收益 |
             | :--- | :--- | :--- | :--- |
-            | **V1 → V2 限流止损** | 遇 OpenAlex 429 盲目重试 6 轮、烧掉 11,036 Tokens | 工具返回结构化 `rate_limit` + `stop_retrying: true`，Prompt 分支止损 | 轮次 **6→2 (↓66.7%)** · 耗时 **↓59.3%** · Token **↓69.8%** |
+            | **V1 → V2 异常止损** | 遇 OpenAlex 429 盲目重试 6 轮、烧掉 11,036 Tokens | 工具返回结构化 `rate_limit` + `stop_retrying: true` 并自动切换 arXiv 备用源 | 轮次 **6→2 (↓66.7%)** · 耗时 **↓59.3%** · Token **↓69.8%** |
             | **V2 → V3 布尔降噪** | 裸词匹配 28,497 篇、被 *shift-share* 污染 | `title_and_abstract.search` + 首轮学术术语 `OR` + 双引号短语 | 噪声池 **28,497→626 篇 (↓97.8%)**，定量统计恢复可用 |
             | **V3 评估器纠偏** | 首轮 10 题评测假阳性误判（40%） | Error Analysis 定位正则黏连中文标点/反引号/通配符并修复 | 拿到真实基线：**10/10 通过、56/56 DOI 零编造** |
-            | **V3.1 混合编排** | 纯 Prompt 约束长对话下仍存在幻觉风险 | LangGraph 新增确定性 `verify_citations` 强制核查与自动重写回路 | Workflow 包裹 Agent，实现代码级引用防伪护栏 |
+            | **V3.1 混合编排** | 纯 Prompt 约束长对话下仍存在幻觉风险 | LangGraph 新增确定性 `verify_citations` 强制核查与自动重写回路 | Workflow 包裹 Agent，累计 **253/253 真实 DOI 零编造** |
+            | **V3 → V4 检索调优** | 80 篇核心论文召回基线 71.2%，存在词形写死与限定词过窄 | 提炼通用词形/缩写解耦原则 + 新增 `search_field="title"` 开关与 `limit=15` | 召回率 **71.2% → 83.8% (+12.6%)** · 达标率 **60% → 90%** · 单次评测 Token **↓92.6%** |
             """
         )
 

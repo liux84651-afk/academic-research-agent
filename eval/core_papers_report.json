@@ -1,0 +1,1452 @@
+{
+  "summary": {
+    "mode": "严格限列 <=8 篇",
+    "max_papers": 8,
+    "total_topics": 10,
+    "total_core_papers": 50,
+    "report_hits": 44,
+    "report_recall_at_5": 88.0,
+    "retrieval_hits": 47,
+    "retrieval_recall_at_5": 94.0,
+    "missed_in_retrieval": 3,
+    "retrieved_but_dropped": 3,
+    "budget_compliance_count": 2,
+    "budget_compliance_rate": 20.0,
+    "avg_cited_dois": 11.1,
+    "overall_core_precision": 39.6,
+    "doi_grounding_rate": 100.0,
+    "avg_steps": 3.8,
+    "avg_latency_sec": 15.58,
+    "avg_total_tokens": 28379.9
+  },
+  "results": [
+    {
+      "id": "C01",
+      "topic": "检索增强生成（RAG）",
+      "question": "请系统调研 2020 年以来检索增强生成（RAG）领域最具影响力的核心论文与演进脉络，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇），优先精选高引奠基作、权威综述与代表性改进方法。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 5,
+      "report_recall": 100.0,
+      "budget_ok": false,
+      "core_precision": 38.5,
+      "doi_grounded": true,
+      "answer_doi_count": 13,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "year": 2020,
+          "cited_by_count": 35104,
+          "doi": "https://doi.org/10.48550/arxiv.2005.11401",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+          "year": 2023,
+          "cited_by_count": 10254,
+          "doi": "https://doi.org/10.48550/arxiv.2312.10997",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+          "year": 2024,
+          "cited_by_count": 4442,
+          "doi": "https://doi.org/10.48550/arxiv.2404.16130",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+          "year": 2024,
+          "cited_by_count": 4202,
+          "doi": "https://doi.org/10.48550/arxiv.2310.11511",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+          "year": 2024,
+          "cited_by_count": 2530,
+          "doi": "https://doi.org/10.18653/v1/2024.eacl-demo.16",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"retrieval-augmented generation\"",
+            "year_from": 2020,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"retrieval-augmented generation\" survey",
+            "year_from": 2020,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"dense passage retrieval\"",
+            "year_from": 2020,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"self-RAG\" OR \"self-reflective retrieval\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"retrieval-augmented generation\"",
+            "year_from": 2020,
+            "sample_size": 25
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"REPLUG\" OR \"retrieval-augmented language model\"",
+            "year_from": 2020,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"query rewriting\" retrieval augmented generation",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        }
+      ],
+      "step_count": 3,
+      "verify_rewrites": 0,
+      "latency_sec": 16.49,
+      "input_tokens": 20965,
+      "output_tokens": 2937,
+      "total_tokens": 23902,
+      "answer_preview": "# 检索增强生成（RAG）核心论文与演进脉络研究简报（2020—）\n\n## 一、检索口径与统计背景\n\n- **检索源**：OpenAlex，检索式 `\"retrieval-augmented generation\"`，年份 ≥2020，按被引量降序。\n- **总匹配篇数**：**30,218 篇**（OpenAlex 全库匹配，含预印本与会议/期刊论文）。\n- **高引抽样统计**（Top 25 高引样本，非全库均值）：平均被引 **3,374.9**，中位数 **1,357**；样本年份分布为 2020 年 1 篇、2023 年 3 篇、2024 年 11 篇、2025 年 8 篇、2026 年 2 篇。\n  - ⚠️ 口径说明：该分布是**高引抽样样本**的年份分布，反映\"高影响力成果集中在 2023—2025 年\"，**不等于**全库发文量分布（全库实际发文高峰在 2024—2025"
+    },
+    {
+      "id": "C02",
+      "topic": "图检索增强生成（GraphRAG）",
+      "question": "请系统调研 2023 年以来图检索增强生成（GraphRAG）方向最核心的高引代表论文、权威综述与典型应用，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 4,
+      "report_recall": 80.0,
+      "budget_ok": false,
+      "core_precision": 25.0,
+      "doi_grounded": true,
+      "answer_doi_count": 16,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+          "year": 2024,
+          "cited_by_count": 4442,
+          "doi": "https://doi.org/10.48550/arxiv.2404.16130",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Graph Retrieval-Augmented Generation: A Survey",
+          "year": 2025,
+          "cited_by_count": 1155,
+          "doi": "https://doi.org/10.1145/3777378",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Retrieval-Augmented Generation with Graphs (GraphRAG)",
+          "year": 2025,
+          "cited_by_count": 593,
+          "doi": "https://doi.org/10.48550/arxiv.2501.00309",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Medical Graph RAG: Evidence-based Medical Large Language Model via Graph Retrieval-Augmented Generation",
+          "year": 2025,
+          "cited_by_count": 525,
+          "doi": "https://doi.org/10.18653/v1/2025.acl-long.1381",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "GRAG: Graph Retrieval-Augmented Generation",
+          "year": 2025,
+          "cited_by_count": 442,
+          "doi": "https://doi.org/10.18653/v1/2025.findings-naacl.232",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": false,
+          "report_match_by": "none",
+          "diagnosis": "retrieved_but_dropped"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"GraphRAG\" OR \"graph retrieval-augmented generation\" OR \"graph-based retrieval augmented generation\"",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"knowledge graph\" \"retrieval-augmented generation\"",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"GraphRAG\" survey OR benchmark",
+            "year_from": 2024,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"GraphRAG\" benchmark evaluation",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"graph retrieval-augmented generation\" survey",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"GraphRAG\" OR \"graph retrieval-augmented generation\"",
+            "year_from": 2023,
+            "sample_size": 30
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"LightRAG\" OR \"HippoRAG\" graph indexing retrieval",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"G-Retriever\" OR \"Think-on-Graph\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        }
+      ],
+      "step_count": 4,
+      "verify_rewrites": 0,
+      "latency_sec": 15.26,
+      "input_tokens": 31321,
+      "output_tokens": 2620,
+      "total_tokens": 33941,
+      "answer_preview": "# GraphRAG 核心文献调研简报（2023 年以来）\n\n## 一、检索口径与统计概览\n\n**检索方式**：OpenAlex `title_and_abstract.search`，布尔式 `\"GraphRAG\" OR \"graph retrieval-augmented generation\"`，年份 ≥2023，按被引量降序抽样。\n\n**统计口径说明**：以下统计基于 OpenAlex 高引抽样样本（非全量普查）。该布尔式在 OpenAlex 中**总匹配 1,565 篇**；对其中被引最高的 30 篇抽样统计得：\n\n| 指标 | 数值 |\n|---|---|\n| 抽样样本量 | 30 篇（Top-cited 抽样） |\n| 平均被引量 | 350.0 |\n| 中位数被引量 | 145.0 |\n| 年份分布（样本内） | 2024: 5 篇 / 2025: 19 篇 / 2026:"
+    },
+    {
+      "id": "C03",
+      "topic": "智能体式检索增强（Agentic RAG）",
+      "question": "请调研 2024 年以来智能体式检索增强生成（Agentic RAG）方向的核心综述与高引代表论文，梳理主要技术路线，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 3,
+      "report_recall": 60.0,
+      "budget_ok": true,
+      "core_precision": 37.5,
+      "doi_grounded": true,
+      "answer_doi_count": 8,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "Search-o1: Agentic Search-Enhanced Large Reasoning Models",
+          "year": 2025,
+          "cited_by_count": 838,
+          "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.276",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG",
+          "year": 2025,
+          "cited_by_count": 813,
+          "doi": "https://doi.org/10.48550/arxiv.2501.09136",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "ViDoRAG: Visual Document Retrieval-Augmented Generation via Dynamic Iterative Reasoning Agents",
+          "year": 2025,
+          "cited_by_count": 138,
+          "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.464",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": false,
+          "report_match_by": "none",
+          "diagnosis": "retrieved_but_dropped"
+        },
+        {
+          "title": "HM-RAG: Hierarchical Multi-Agent Multimodal Retrieval Augmented Generation",
+          "year": 2025,
+          "cited_by_count": 123,
+          "doi": "https://doi.org/10.1145/3746027.3754761",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": false,
+          "report_match_by": "none",
+          "diagnosis": "retrieved_but_dropped"
+        },
+        {
+          "title": "MA-RAG: Multi-Agent Retrieval-Augmented Generation via Collaborative Chain-of-Thought Reasoning",
+          "year": 2025,
+          "cited_by_count": 113,
+          "doi": "https://doi.org/10.48550/arxiv.2505.20096",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"Agentic RAG\" OR \"agentic retrieval-augmented generation\" OR \"agentic retrieval augmented generation\"",
+            "year_from": 2024,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"agentic RAG\" survey OR review",
+            "year_from": 2024,
+            "limit": 10,
+            "sort_by": "relevance"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"multi-agent\" \"retrieval-augmented generation\" framework",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"iterative retrieval\" OR \"self-reflective\" \"retrieval-augmented generation\"",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"Agentic RAG\"",
+            "year_from": 2024,
+            "sample_size": 25
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"graph\" \"retrieval-augmented generation\" agent reasoning",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"deep research\" agent search reasoning reinforcement learning",
+            "year_from": 2025,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"retrieval-augmented generation\" \"reinforcement learning\" agentic policy",
+            "year_from": 2025,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "save_research_brief",
+          "args": {
+            "filename": "agentic_rag_brief_2024_2026.md",
+            "content": "# Agentic RAG（智能体式检索增强生成）研究简报（2024 年以来）\n\n> 数据来源：OpenAlex（`title_and_abstract.search` 布尔检索），检索时间见系统 Trace。\n> 统计口径说明：以下所有均值/中位数/年份分布均来自 `analyze_topic_stats` 对 OpenAlex 高引抽样样本（sample_size=25）的统计，**不是全量普查**。\n\n---\n\n## 一、领域体量与趋势（OpenAlex 统计）\n\n以精确短语 `\"Agentic RAG\"` 检索（year_from=2024）：\n\n| 指标 | 数值 |\n|---|---|\n| OpenAlex 总匹配篇数 | **831 篇** |\n| 抽样篇数（高引 Top 25） | 25 篇 |\n| 抽样平均引用量 | **136.8** |\n| 抽样中位数引用量 | **58** |\n| 年份分布（样本内） | 2024: 4 篇 / 2025: 19 篇 / 2026: 2 篇 |\n\n**解读**：该方向呈典型的\"2024 起步、2025 爆发\"曲线——样本中 76% 的论文集中在 2025 年。均值（136.8）远高于中位数（58），说明分布高度右偏，少数综述与框架论文吸走了绝大部分引用，属于新兴热点领域的典型特征。\n\n补充：以更宽的布尔式 `\"Agentic RAG\" OR \"agentic retrieval-augmented generation\" OR \"agentic retrieval augmented generation\"` 检索，OpenAlex 总匹配 **1079 篇**，可见术语尚未完全收敛，存在多种拼写变体。\n\n---\n\n## 二、主要技术路线梳理\n\n基于检索到的文献，2024 年以来的 Agentic RAG 研究可归纳为五条主线：\n\n### 路线 1：综述与体系化框架（Taxonomy / Survey）\n把 RAG 从\"静态流水线\"重构为\"由智能体编排的动态工作流\"，按 agent 数量与协作拓扑分类（单智能体 / 多智能体 / 层级式 / 路由式）。这是本领域引用量最高的单一文献类型。\n\n### 路线 2：自反思与迭代检索（Self-Reflective / Iterative Retrieval）\n让模型自主决定\"何时检索、检索什么、检索结果是否够用\"，通过 critique token 或自主迭代循环替代固定的一次性检索。代表是 Self-RAG 的自反思范式，以及 Auto-RAG 的自主迭代检索。\n\n### 路线 3：多智能体协作 RAG（Multi-Agent RAG）\n将检索、过滤、推理、验证拆分为多个专职 agent 协同完成，解决单 agent 在异构数据与复杂查询上的能力瓶颈。代表包括 MAIN-RAG（多智能体过滤）、MA-RAG（协作式思维链）、HM-RAG（层级式多模态）。\n\n### 路线 4：推理模型 + 智能体搜索（Agentic Search / Deep Research）\n把长链推理模型（LRM）与主动搜索工具耦合，在推理链中插入检索动作以缓解\"知识不足\"导致的推理不确定性；进一步演化为端到端的 deep research agent，并用强化学习（过程奖励 vs 结果奖励）训练检索策略。\n\n### 路线 5：图结构与记忆增强（Graph / Memory-Augmented）\n用知识图谱或时序知识图谱作为 agent 的长期记忆与检索底座，支撑多跳推理与跨会话一致性。\n\n---\n\n## 三、核心必读论文（共 8 篇，严格不超过 8 篇）\n\n### 【综述类 · 2 篇】\n\n**1. Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG**\n- 年份：2025 ｜ 引用量：813 ｜ 来源：arXiv\n- DOI: https://doi.org/10.48550/arxiv.2501.09136\n- 定位：本方向**引用量最高的专门综述**，系统给出 Agentic RAG 的分类体系（单智能体、多智能体、层级式、纠正式、自适应式等），是入门必读的第一篇。\n\n**2. A Systematic Review of Key Retrieval-Augmented Generation (RAG) Systems: Progress, Gaps, and Future Directions**\n- 年份：2025 ｜ 引用量：216 ｜ 来源：arXiv\n- DOI: https://doi.org/10.48550/arxiv.2507.18910\n- 定位：把 RAG 作为整体系统做系统性回顾，梳理进展、缺口与未来方向，可与第 1 篇互补（一篇聚焦 agentic，一篇聚焦 RAG 系统全局）。\n\n### 【自反思 / 迭代检索路线 · 2 篇】\n\n**3. Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection**\n- 年份：2024 ｜ 引用量：4202 ｜ 来源：ICLR\n- DOI: https://doi.org/10.48550/arxiv.2310.11511\n- 定位：**全领域引用量最高的奠基性工作**（4202 次），提出用 reflection token 让模型自我决定检索时机并自我评判生成质量，是\"自适应检索\"路线的源头。\n\n**4. Auto-RAG: Autonomous Retrieval-Augmented Generation for Large Language Models**\n- 年份：2024 ｜ 引用量：126 ｜ 来源：arXiv\n- DOI: https://doi.org/10.48550/arxiv.2411.19443\n- 定位：把迭代检索从\"few-shot 提示\"推进到**自主决策**，模型自行规划多轮查询，是迭代检索路线在 2024 年的代表性进展。\n\n### 【多智能体协作路线 · 2 篇】\n\n**5. MAIN-RAG: Multi-Agent Filtering Retrieval-Augmented Generation**\n- 年份：2025 ｜ 引用量：180 ｜ 来源：ACL 2025\n- DOI: https://doi.org/10.18653/v1/2025.acl-long.131\n- 定位：用多智能体协同做**检索结果过滤**，直接针对 RAG 的噪声文档问题，是\"多 agent + 过滤\"子路线的代表作。\n\n**6. MA-RAG: Multi-Agent Retrieval-Augmented Generation via Collaborative Chain-of-Thought Reasoning**\n- 年份：2025 ｜ 引用量：113 ｜ 来源：arXiv\n- DOI: https://doi.org/10.48550/arxiv.2505.20096\n- 定位：把 RAG 拆解为多个专职 agent 的**协作式思维链**流程，无需端到端微调即可处理复杂信息检索任务，代表\"协作推理\"子路线。\n\n### 【推理模型 + 智能体搜索路线 · 1 篇】\n\n**7. Search-o1: Agentic Search-Enhanced Large Reasoning Models**\n- 年份：2025 ｜ 引用量：838 ｜ 来源：EMNLP 2025\n- DOI: https://doi.org/10.18653/v1/2025.emnlp-main.276\n- 定位：本方向**引用量第二高**的论文（838 次）。针对长链推理模型\"知识不足\"问题，在推理过程中插入 agentic 检索动作，是\"LRM + 搜索\"路线的标志性工作。\n\n### 【强化学习训练检索策略路线 · 1 篇】\n\n**8. Process vs. Outcome Reward: Which is Better for Agentic RAG Reinforcement Learning**\n- 年份：2025 ｜ 引用量：98 ｜ 来源：NeurIPS 2025\n- DOI: https://doi.org/10.52202/085713-1965\n- 定位：直面 Agentic RAG 的**训练信号设计**问题，系统比较过程奖励与结果奖励对多轮检索策略学习的影响，是 RL 训练路线的关键参考。\n\n---\n\n## 四、阅读建议（路线 → 论文映射）\n\n| 技术路线 | 对应必读论文 |\n|---|---|\n| 综述与分类体系 | #1、#2 |\n| 自反思 / 迭代检索 | #3、#4 |\n| 多智能体协作 | #5、#6 |\n| 推理模型 + 智能体搜索 | #7 |\n| RL 训练检索策略 | #8 |\n\n**建议阅读顺序**：#1（建立分类框架）→ #3（理解自适应检索的思想源头）→ #7（理解推理模型时代的 agentic search）→ #5/#6（多智能体协作）→ #8（训练方法）→ #2（回到 RAG 系统全局视角）。\n\n---\n\n## 五、诚实边界与检索局限\n\n1. **术语尚未收敛**：OpenAlex 中 `\"Agentic RAG\"` 精确短语仅命中 831 篇，而加入拼写变体后升至 1079 篇，说明该领域命名仍在演化，任何单一检索式都会漏召回。\n2. **高引榜存在\"污染\"**：`\"Agentic RAG\"` 高引 Top 5 中出现了 *AgentPoison*（896 次，LLM agent 记忆投毒攻击）与 *AI Hiring with LLMs*（124 次，简历筛选多智能体框架）等**并非 Agentic RAG 核心工作**的论文——它们只是摘要中提及了相关术语。本简报已人工剔除，未纳入 8 篇必读清单。\n3. **预印本占比高**：8 篇中有 4 篇为 arXiv 预印本（#1、#2、#4、#6），引用量统计对预印本存在滞后与口径差异，引用量数字应视为**趋势参考而非精确排名**。\n4. **图/记忆增强路线未入选**：检索到的图结构相关工作（如 HippoRAG、Zep、KG-RAG）虽引用量可观，但更偏向\"agent 长期记忆\"而非严格意义的 Agentic RAG 检索编排，受 8 篇上限约束未纳入，如需可单独调研。\n5. **统计口径**：第一节的均值 136.8 / 中位数 58 基于 OpenAlex 高引 Top 25 抽样，**不代表 831 篇全量的真实分布**（全量均值必然显著更低）。\n"
+          }
+        }
+      ],
+      "step_count": 6,
+      "verify_rewrites": 0,
+      "latency_sec": 22.38,
+      "input_tokens": 51453,
+      "output_tokens": 4501,
+      "total_tokens": 55954,
+      "answer_preview": "# Agentic RAG 研究简报（2024 年以来）\n\n简报已保存至 `outputs/agentic_rag_brief_2024_2026.md`。以下为核心内容。\n\n## 一、领域体量（OpenAlex 统计）\n\n以精确短语 `\"Agentic RAG\"` 检索（year_from=2024）：\n\n| 指标 | 数值 |\n|---|---|\n| OpenAlex 总匹配篇数 | **831 篇** |\n| 抽样篇数（高引 Top 25） | 25 篇 |\n| 抽样平均引用量 | **136.8** |\n| 抽样中位数引用量 | **58** |\n| 年份分布（样本内） | 2024: 4 / 2025: 19 / 2026: 2 |\n\n> ⚠️ 口径说明：以上均值/中位数/年份分布均基于 OpenAlex **高引抽样样本**（sample_size=25），非全量普查。均值 1"
+    },
+    {
+      "id": "C04",
+      "topic": "大模型自动裁判（LLM-as-a-Judge）",
+      "question": "请系统调研 2023 年以来“大模型自动裁判（LLM-as-a-Judge）”方向的奠基论文、权威综述与偏见研究代表作，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 5,
+      "report_recall": 100.0,
+      "budget_ok": false,
+      "core_precision": 45.5,
+      "doi_grounded": true,
+      "answer_doi_count": 11,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "year": 2023,
+          "cited_by_count": 17808,
+          "doi": "https://doi.org/10.52202/075280-2020",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "A survey on LLM-as-a-judge",
+          "year": 2026,
+          "cited_by_count": 2550,
+          "doi": "https://doi.org/10.1016/j.xinn.2025.101253",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "From Generation to Judgment: Opportunities and Challenges of LLM-as-a-judge",
+          "year": 2025,
+          "cited_by_count": 1088,
+          "doi": "https://doi.org/10.18653/v1/2025.emnlp-main.138",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Humans or LLMs as the Judge? A Study on Judgement Bias",
+          "year": 2024,
+          "cited_by_count": 699,
+          "doi": "https://doi.org/10.18653/v1/2024.emnlp-main.474",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge",
+          "year": 2025,
+          "cited_by_count": 676,
+          "doi": "https://doi.org/10.48550/arxiv.2410.02736",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"LLM-as-a-Judge\" OR \"LLM as a judge\"",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"judging LLM-as-a-judge\" OR \"MT-Bench\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"position bias\" OR \"verbosity bias\" judge evaluation",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"self-preference\" OR \"self-enhancement bias\" LLM evaluator",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"LLM-as-a-Judge\" OR \"LLM as a judge\"",
+            "year_from": 2023,
+            "sample_size": 25
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"LLM-as-a-Judge\" survey bias reliability",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        }
+      ],
+      "step_count": 4,
+      "verify_rewrites": 0,
+      "latency_sec": 12.59,
+      "input_tokens": 23349,
+      "output_tokens": 2139,
+      "total_tokens": 25488,
+      "answer_preview": "# LLM-as-a-Judge 研究简报（2023 年以来）\n\n## 一、领域规模与统计口径\n\n以 OpenAlex `title_and_abstract.search` 检索 `\"LLM-as-a-Judge\" OR \"LLM as a judge\"`（year_from=2023），**总匹配 2,881 篇**。对其中被引最高的 25 篇抽样统计（**注意：这是高引抽样样本，非全量统计**）：\n\n| 指标 | 数值 |\n|---|---|\n| 抽样篇数 | 25 |\n| 平均引用量 | 1,416.8 |\n| 中位数引用量 | 532 |\n| 年份分布 | 2023: 1 / 2024: 10 / 2025: 13 / 2026: 1 |\n\n均值远高于中位数（1,416.8 vs 532），说明该方向引用高度集中在少数奠基性工作上。需说明：抽样 Top-5 中混入了 Mem0、M"
+    },
+    {
+      "id": "C05",
+      "topic": "大模型幻觉综述与检测",
+      "question": "请系统调研 2023 年以来大模型幻觉（Hallucination）领域的权威综述与高引检测方法代表作，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 4,
+      "retrieval_recall": 80.0,
+      "report_hits": 4,
+      "report_recall": 80.0,
+      "budget_ok": false,
+      "core_precision": 40.0,
+      "doi_grounded": true,
+      "answer_doi_count": 10,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "Survey of Hallucination in Natural Language Generation",
+          "year": 2023,
+          "cited_by_count": 14239,
+          "doi": "https://doi.org/10.1145/3571730",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+          "year": 2025,
+          "cited_by_count": 8452,
+          "doi": "https://doi.org/10.1145/3703155",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Detecting hallucinations in large language models using semantic entropy",
+          "year": 2024,
+          "cited_by_count": 3225,
+          "doi": "https://doi.org/10.1038/s41586-024-07421-0",
+          "in_tools": false,
+          "tool_match_by": "none",
+          "in_report": false,
+          "report_match_by": "none",
+          "diagnosis": "missed_in_retrieval"
+        },
+        {
+          "title": "SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models",
+          "year": 2023,
+          "cited_by_count": 3070,
+          "doi": "https://doi.org/10.18653/v1/2023.emnlp-main.557",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models",
+          "year": 2025,
+          "cited_by_count": 2547,
+          "doi": "https://doi.org/10.1162/coli.a.16",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"hallucination\" survey large language models",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"hallucination detection\" large language models",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"semantic entropy\" hallucination detection",
+            "year_from": 2023,
+            "limit": 6,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"hallucination\" benchmark factuality evaluation",
+            "year_from": 2023,
+            "limit": 6,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"hallucination\"",
+            "year_from": 2023,
+            "sample_size": 25
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"hallucination detection\"",
+            "year_from": 2023,
+            "sample_size": 25
+          }
+        }
+      ],
+      "step_count": 4,
+      "verify_rewrites": 0,
+      "latency_sec": 13.52,
+      "input_tokens": 20893,
+      "output_tokens": 1994,
+      "total_tokens": 22887,
+      "answer_preview": "# 大模型幻觉（Hallucination）领域研究简报（2023 年以来）\n\n## 一、领域规模与统计口径\n\n基于 OpenAlex 真实检索数据（`title_and_abstract.search`，2023 年起）：\n\n| 检索口径 | OpenAlex 总匹配篇数 | 高引抽样均值 | 高引抽样中位数 |\n|---|---|---|---|\n| `\"hallucination\"` | **40,396** | 4,584.3 | 2,947 |\n| `\"hallucination detection\"` | **1,554** | 808.5 | 245 |\n\n**口径说明**：均值/中位数来自 OpenAlex 按被引降序抽取的 Top 25 高引样本，**并非全库均值**，仅反映头部论文的引用量级。`\"hallucination\"` 宽口径样本被 ReAct、视觉指令微调等非"
+    },
+    {
+      "id": "C06",
+      "topic": "智能体长期记忆（Agent Memory）",
+      "question": "请系统调研 2023 年以来大模型智能体记忆（Agent Memory / Agentic Memory）方向的核心架构、评测基准与综述代表作，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 4,
+      "retrieval_recall": 80.0,
+      "report_hits": 4,
+      "report_recall": 80.0,
+      "budget_ok": false,
+      "core_precision": 33.3,
+      "doi_grounded": true,
+      "answer_doi_count": 12,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "MemGPT: Towards LLMs as Operating Systems",
+          "year": 2023,
+          "cited_by_count": 4031,
+          "doi": "https://doi.org/10.48550/arxiv.2310.08560",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "A-Mem: Agentic Memory for LLM Agents",
+          "year": 2025,
+          "cited_by_count": 2133,
+          "doi": "https://doi.org/10.52202/085713-0593",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Evaluating Very Long-Term Conversational Memory of LLM Agents",
+          "year": 2024,
+          "cited_by_count": 1782,
+          "doi": "https://doi.org/10.18653/v1/2024.acl-long.747",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+          "year": 2025,
+          "cited_by_count": 1759,
+          "doi": "https://doi.org/10.48550/arxiv.2504.19413",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "A Survey on the Memory Mechanism of Large Language Model-based Agents",
+          "year": 2025,
+          "cited_by_count": 1249,
+          "doi": "https://doi.org/10.1145/3748302",
+          "in_tools": false,
+          "tool_match_by": "none",
+          "in_report": false,
+          "report_match_by": "none",
+          "diagnosis": "missed_in_retrieval"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"agent memory\" OR \"agentic memory\" OR \"memory for LLM agents\"",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"long-term memory\" AND \"large language model\" agents",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"memory\" benchmark LLM agents evaluation",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "survey \"memory\" \"LLM agents\"",
+            "year_from": 2023,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"MemGPT\" OR \"memory operating system\" LLM",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"generative agents\" OR \"reflection\" memory LLM agent architecture",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"agent memory\" OR \"agentic memory\"",
+            "year_from": 2023,
+            "sample_size": 30
+          }
+        }
+      ],
+      "step_count": 3,
+      "verify_rewrites": 0,
+      "latency_sec": 14.55,
+      "input_tokens": 21408,
+      "output_tokens": 2363,
+      "total_tokens": 23771,
+      "answer_preview": "# 大模型智能体记忆（Agent Memory / Agentic Memory）研究简报（2023—）\n\n## 一、检索口径与统计概览\n\n- 检索源：OpenAlex（`title_and_abstract.search` 布尔检索），时间下限 2023 年。\n- 核心查询 `\"agent memory\" OR \"agentic memory\"` 在 OpenAlex 中**总匹配 1,568 篇**；对其中被引量最高的 30 篇抽样统计：**平均被引 291.2 次、中位数 156.0 次**，年份分布为 2023 年 1 篇、2024 年 1 篇、2025 年 11 篇、2026 年 17 篇。\n- ⚠️ 口径说明：上述均值/中位数是**基于 OpenAlex 高引抽样样本（Top 30）的统计结果，并非全库均值**；且样本高度偏向近两年，反映的是“该术语自 2025 年起爆发”的检"
+    },
+    {
+      "id": "C07",
+      "topic": "多智能体协作（Multi-Agent LLM）",
+      "question": "请系统调研 2023 年以来基于大模型的多智能体协作（LLM Multi-Agent）方向最具影响力的代表框架与权威综述，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 4,
+      "retrieval_recall": 80.0,
+      "report_hits": 4,
+      "report_recall": 80.0,
+      "budget_ok": false,
+      "core_precision": 36.4,
+      "doi_grounded": true,
+      "answer_doi_count": 11,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+          "year": 2023,
+          "cited_by_count": 5470,
+          "doi": "https://doi.org/10.48550/arxiv.2308.08155",
+          "in_tools": false,
+          "tool_match_by": "none",
+          "in_report": false,
+          "report_match_by": "none",
+          "diagnosis": "missed_in_retrieval"
+        },
+        {
+          "title": "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
+          "year": 2024,
+          "cited_by_count": 5196,
+          "doi": "https://doi.org/10.48550/arxiv.2308.00352",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "CAMEL: Communicative Agents for \"Mind\" Exploration of Large Language Model Society",
+          "year": 2023,
+          "cited_by_count": 3247,
+          "doi": "https://doi.org/10.52202/075280-2264",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "ChatDev: Communicative Agents for Software Development",
+          "year": 2024,
+          "cited_by_count": 3218,
+          "doi": "https://doi.org/10.18653/v1/2024.acl-long.810",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Large Language Model Based Multi-agents: A Survey of Progress and Challenges",
+          "year": 2024,
+          "cited_by_count": 2942,
+          "doi": "https://doi.org/10.24963/ijcai.2024/890",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"multi-agent\" \"large language model\" survey",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"multi-agent collaboration\" \"large language models\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"LLM-based multi-agent\" framework",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"multi-agent debate\" \"large language models\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"generative agents\" \"human behavior\"",
+            "year_from": 2023,
+            "limit": 6,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"multi-agent\" \"large language model\"",
+            "year_from": 2023,
+            "sample_size": 30
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"CAMEL\" \"communicative agents\" \"mind exploration\"",
+            "year_from": 2023,
+            "limit": 4,
+            "sort_by": "citations"
+          }
+        }
+      ],
+      "step_count": 4,
+      "verify_rewrites": 0,
+      "latency_sec": 16.64,
+      "input_tokens": 25377,
+      "output_tokens": 2623,
+      "total_tokens": 28000,
+      "answer_preview": "# LLM 多智能体协作（2023 年以来）核心必读文献调研简报\n\n## 一、检索口径与统计背景\n\n- **检索源**：OpenAlex（`title_and_abstract.search` 布尔检索），时间下限 2023 年。\n- **主题规模**：`\"multi-agent\" \"large language model\"` 在 OpenAlex 中匹配 **11,548 篇**（2023 年起），说明该方向已从\"新兴议题\"转为\"高密度赛道\"。\n- **高引抽样统计**（`analyze_topic_stats`，抽样 30 篇高引论文，**非全量统计**）：\n  - 平均引用量 **1,097**，中位数 **603**；\n  - 年份分布：2023 年 4 篇 / 2024 年 19 篇 / 2025 年 6 篇 / 2026 年 1 篇 —— 高引论文高度集中在 **2024 年"
+    },
+    {
+      "id": "C08",
+      "topic": "共享制造（Shared Manufacturing）",
+      "question": "请系统调研 2020 年以来“共享制造（Shared Manufacturing）”领域的高引奠基文献、数字孪生/区块链架构与调度综述代表作，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 5,
+      "report_recall": 100.0,
+      "budget_ok": false,
+      "core_precision": 50.0,
+      "doi_grounded": true,
+      "answer_doi_count": 10,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "Digital twin-driven service model and optimal allocation of manufacturing resources in shared manufacturing",
+          "year": 2021,
+          "cited_by_count": 175,
+          "doi": "https://doi.org/10.1016/j.jmsy.2021.02.008",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Shared manufacturing in the sharing economy: Concept, definition and service operations",
+          "year": 2020,
+          "cited_by_count": 145,
+          "doi": "https://doi.org/10.1016/j.cie.2020.106602",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Blockchain-based shared manufacturing in support of cyber physical systems: concept, framework, and operation",
+          "year": 2020,
+          "cited_by_count": 122,
+          "doi": "https://doi.org/10.1016/j.rcim.2019.101931",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Scalable framework for blockchain-based shared manufacturing",
+          "year": 2021,
+          "cited_by_count": 89,
+          "doi": "https://doi.org/10.1016/j.rcim.2021.102139",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Planning and scheduling shared manufacturing systems: key characteristics, current developments and future trends",
+          "year": 2024,
+          "cited_by_count": 49,
+          "doi": "https://doi.org/10.1080/00207543.2024.2442549",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"shared manufacturing\" OR \"shared factory\" OR \"social manufacturing\"",
+            "year_from": 2020,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"shared manufacturing\" AND \"digital twin\"",
+            "year_from": 2020,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"shared manufacturing\" AND blockchain",
+            "year_from": 2020,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"shared manufacturing\" AND scheduling",
+            "year_from": 2020,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"shared manufacturing\"",
+            "year_from": 2020,
+            "sample_size": 30
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"shared manufacturing\" AND \"service\" AND \"resource allocation\"",
+            "year_from": 2020,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        }
+      ],
+      "step_count": 3,
+      "verify_rewrites": 0,
+      "latency_sec": 13.56,
+      "input_tokens": 16911,
+      "output_tokens": 2297,
+      "total_tokens": 19208,
+      "answer_preview": "# 共享制造（Shared Manufacturing）研究简报（2020 年以来）\n\n## 一、检索口径与统计说明\n\n- **检索源**：OpenAlex，检索字段 `title_and_abstract.search`，年份下限 2020。\n- **核心布尔式**：`\"shared manufacturing\" OR \"shared factory\" OR \"social manufacturing\"`（首轮即做术语扩展，避免单一译法漏召回）；子方向拆分为 `\"shared manufacturing\" AND \"digital twin\"`、`\"shared manufacturing\" AND blockchain`、`\"shared manufacturing\" AND scheduling` 三条短查询分别调用。\n- **统计口径**：`analyze_topic_stats`"
+    },
+    {
+      "id": "C09",
+      "topic": "OpenAlex 学术数据库文献计量研究",
+      "question": "请系统调研 2022 年以来针对 OpenAlex 学术数据库的奠基介绍及其与 WoS/Scopus 覆盖度、元数据质量对比的文献计量核心论文，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 5,
+      "report_recall": 100.0,
+      "budget_ok": true,
+      "core_precision": 62.5,
+      "doi_grounded": true,
+      "answer_doi_count": 8,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts",
+          "year": 2022,
+          "cited_by_count": 2046,
+          "doi": "https://doi.org/10.48550/arxiv.2205.01833",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Reference coverage analysis of OpenAlex compared to Web of Science and Scopus",
+          "year": 2025,
+          "cited_by_count": 449,
+          "doi": "https://doi.org/10.1007/s11192-025-05293-3",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Evaluating the linguistic coverage of OpenAlex: An assessment of metadata accuracy and completeness",
+          "year": 2025,
+          "cited_by_count": 154,
+          "doi": "https://doi.org/10.1002/asi.24979",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "An analysis of the suitability of OpenAlex for bibliometric analyses",
+          "year": 2024,
+          "cited_by_count": 154,
+          "doi": "https://doi.org/10.48550/arxiv.2404.17663",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Geographical and disciplinary coverage of open access journals: OpenAlex, Scopus, and WoS",
+          "year": 2025,
+          "cited_by_count": 150,
+          "doi": "https://doi.org/10.1371/journal.pone.0320347",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"OpenAlex\" OR \"OpenAlex database\"",
+            "year_from": 2022,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"OpenAlex\" AND \"Web of Science\"",
+            "year_from": 2022,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"OpenAlex\" AND \"metadata quality\"",
+            "year_from": 2022,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"OpenAlex\" AND \"Scopus\" AND comparison",
+            "year_from": 2022,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"OpenAlex\"",
+            "year_from": 2022,
+            "sample_size": 25
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"OpenAlex\" AND \"citation\" AND \"coverage\"",
+            "year_from": 2022,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        }
+      ],
+      "step_count": 4,
+      "verify_rewrites": 0,
+      "latency_sec": 15.37,
+      "input_tokens": 25924,
+      "output_tokens": 2504,
+      "total_tokens": 28428,
+      "answer_preview": "I have sufficient evidence. Here is the research brief.\n\n---\n\n# OpenAlex 奠基文献与 WoS/Scopus 对比研究简报（2022 年以来）\n\n## 一、检索口径与统计背景\n\n- 检索源：OpenAlex（`title_and_abstract.search` 布尔检索），时间下限 2022 年。\n- 核心检索式与命中量：\n  - `\"OpenAlex\" OR \"OpenAlex database\"` → **6,047 篇**（宽口径，含大量仅\"使用\"OpenAlex 做检索的论文）\n  - `\"OpenAlex\" AND \"Web of Science\"` → **794 篇**\n  - `\"OpenAlex\" AND \"Scopus\" AND comparison` → **133 篇**\n  - `\"OpenA"
+    },
+    {
+      "id": "C10",
+      "topic": "思维链与大模型推理（Chain-of-Thought）",
+      "question": "请系统调研 2022 年以来思维链（Chain-of-Thought）与大模型推理方向最具代表性的奠基论文与突破性进展，全报告总计最多只列出 8 篇核心必读论文（含标题、年份和真实 DOI，严禁超过 8 篇）。",
+      "max_papers": 8,
+      "total_core": 5,
+      "retrieval_hits": 5,
+      "retrieval_recall": 100.0,
+      "report_hits": 5,
+      "report_recall": 100.0,
+      "budget_ok": false,
+      "core_precision": 41.7,
+      "doi_grounded": true,
+      "answer_doi_count": 12,
+      "ungrounded_dois": [],
+      "paper_results": [
+        {
+          "title": "Chain-Of-Thought Prompting Elicits Reasoning in Large Language Models",
+          "year": 2022,
+          "cited_by_count": 43352,
+          "doi": "https://doi.org/10.52202/068431-1800",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning",
+          "year": 2025,
+          "cited_by_count": 21305,
+          "doi": "https://doi.org/10.1038/s41586-025-09422-z",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+          "year": 2023,
+          "cited_by_count": 11212,
+          "doi": "https://doi.org/10.48550/arxiv.2203.11171",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Large Language Models Are Zero-Shot Reasoners",
+          "year": 2022,
+          "cited_by_count": 10923,
+          "doi": "https://doi.org/10.52202/068431-1613",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        },
+        {
+          "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+          "year": 2023,
+          "cited_by_count": 9533,
+          "doi": "https://doi.org/10.52202/075280-0517",
+          "in_tools": true,
+          "tool_match_by": "doi",
+          "in_report": true,
+          "report_match_by": "doi",
+          "diagnosis": "hit"
+        }
+      ],
+      "called_tools": [
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"chain-of-thought\" OR \"chain of thought\"",
+            "year_from": 2022,
+            "limit": 10,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"self-consistency\" OR \"self-consistency prompting\"",
+            "year_from": 2022,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"tree of thoughts\" OR \"graph of thoughts\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"reasoning\" AND \"large language models\" AND \"emergent abilities\"",
+            "year_from": 2022,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"reinforcement learning\" AND \"reasoning\" AND \"verifiable rewards\"",
+            "year_from": 2024,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "search_openalex_papers",
+          "args": {
+            "query": "\"process supervision\" OR \"process reward model\"",
+            "year_from": 2023,
+            "limit": 8,
+            "sort_by": "citations"
+          }
+        },
+        {
+          "name": "analyze_topic_stats",
+          "args": {
+            "query": "\"chain-of-thought\"",
+            "year_from": 2022,
+            "sample_size": 25
+          }
+        }
+      ],
+      "step_count": 3,
+      "verify_rewrites": 0,
+      "latency_sec": 15.44,
+      "input_tokens": 19999,
+      "output_tokens": 2221,
+      "total_tokens": 22220,
+      "answer_preview": "# 思维链（Chain-of-Thought）与大模型推理研究简报（2022 年至今）\n\n## 一、领域总体态势（OpenAlex 实测数据）\n\n以 `\"chain-of-thought\"` 为精确短语检索，OpenAlex 共匹配 **13,046 篇**（2022 年起）。对其中被引量最高的 25 篇抽样统计：\n\n| 指标 | 数值 |\n|---|---|\n| 抽样篇数 | 25 |\n| 平均被引量 | 7,004.5 |\n| 中位数被引量 | 3,346 |\n| 年份分布 | 2022: 6 篇 / 2023: 13 篇 / 2024: 5 篇 / 2025: 1 篇 |\n\n> 口径说明：以上为 OpenAlex 高引抽样样本（Top 25）的统计结果，非全库均值；全库 13,046 篇中大量低引论文未纳入，故均值显著偏高，仅用于刻画\"头部论文\"的量级。年份分布显示 2023 年为该"
+    }
+  ]
+}

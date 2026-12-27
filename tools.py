@@ -100,15 +100,17 @@ def _reconstruct_abstract(inverted_index: dict[str, list[int]] | None, max_chars
 def _fetch_openalex(
     query: str,
     year_from: int = 2022,
-    per_page: int = 8,
+    per_page: int = 15,
     sort_by: str = "relevance",
+    search_field: str = "title_and_abstract",
 ) -> dict[str, Any]:
     """统一封装 OpenAlex HTTP 请求与基础参数。"""
     per_page = max(1, min(per_page, 50))
-    # 只在标题和摘要里匹配（避免正文无关词污染），并把逗号换成空格防破坏 OpenAlex filter 语法
+    field = "title" if search_field == "title" else "title_and_abstract"
+    # 支持 title_and_abstract.search（默认宽召回）或 title.search（精准标题防摘要噪声），把逗号换成空格防破坏 OpenAlex filter 语法
     clean_query = query.replace(",", " ").strip()
     params: dict[str, Any] = {
-        "filter": f"title_and_abstract.search:{clean_query},from_publication_date:{year_from}-01-01",
+        "filter": f"{field}.search:{clean_query},from_publication_date:{year_from}-01-01",
         "per-page": per_page,
     }
     if sort_by == "citations":
@@ -136,26 +138,30 @@ def _fetch_openalex(
 def search_openalex_papers(
     query: str,
     year_from: int = 2022,
-    limit: int = 6,
+    limit: int = 15,
     sort_by: str = "relevance",
+    search_field: str = "title_and_abstract",
 ) -> str:
     """检索 OpenAlex 真实学术文献，返回标题、年份、作者、发表来源、引用量、DOI 和摘要片段。
 
-    OpenAlex title_and_abstract.search 布尔检索规范（务必遵守）：
-    - 【固定概念加双引号】如 `"shared manufacturing"`、`"Agentic RAG"`，防止拆词漂移（如 shared 误匹配到 shift-share）。
+    OpenAlex 布尔检索规范（务必遵守）：
+    - 【固定概念加双引号】如 `"shared manufacturing"`、`"Agentic RAG"`，防止拆词漂移；但不要把泛化缩写或动作词写死成单一词形双引号（如缩写与全称宜用 `("LLM" OR "large language model")`，动作词宜用 `detect OR detection`）。
     - 【同义词用大写 OR】如 `"shared manufacturing" OR "shared factory"`，提升召回率。
-    - 【严禁堆砌长串空格词】空格默认是严格 AND（必须同时出现在标题/摘要中），一次 query 尽量不超过 2~3 个核心词；
-      若需调研多个子方向，请拆成多条短查询分别调用本工具，切勿把 5~8 个词塞进同一条 query。
+    - 【严禁堆砌长串空格词】空格默认是严格 AND（必须同时命中），一次 query 尽量不超过 2~3 个核心词；
+      若需调研多个子方向，请拆成多条短查询分别调用本工具。
     - 英文学术术语召回率远高于中文。
-    - sort_by 可选 "relevance"（按相关性，默认）或 "citations"（按被引次数降序，适合找高引经典论文）。
-    - limit 建议填 5~10，避免单次返回过多撑爆上下文。
+    - sort_by 可选 "relevance"（按相关性，默认）或 "citations"（按被引次数降序）；调研核心/高引代表作时请显式传 "citations"。
+    - search_field 可选 "title_and_abstract"（搜标题+摘要，默认）或 "title"（仅搜标题，适合专有垂直领域词防摘要无关高引占坑）。
+    - limit 默认 15（单次硬上限 15），核心主查询建议填 15，细分补充查询可填 8~12。
     """
+    resolved_field = "title" if search_field == "title" else "title_and_abstract"
     try:
         data = _fetch_openalex(
             query=query,
             year_from=year_from,
             per_page=min(limit, 15),
             sort_by=sort_by,
+            search_field=resolved_field,
         )
     except Exception as exc:
         return _format_openalex_error(exc, "OpenAlex 检索")
@@ -168,9 +174,10 @@ def search_openalex_papers(
                 "stop_retrying": False,
                 "query": query,
                 "year_from": year_from,
+                "search_field": resolved_field,
                 "total_matched_in_openalex": 0,
                 "papers": [],
-                "message": "未检索到相关论文。允许尝试扩展同义词/英文全称或放宽 year_from 后最多重搜 1 次。",
+                "message": "未检索到相关论文。允许尝试扩展同义词/英文全称、切换 search_field 或放宽 year_from 后最多重搜 1 次。",
             },
             ensure_ascii=False,
         )
@@ -200,6 +207,7 @@ def search_openalex_papers(
             "query": query,
             "year_from": year_from,
             "sort_by": sort_by,
+            "search_field": resolved_field,
             "total_matched_in_openalex": total_count,
             "returned_count": len(papers),
             "papers": papers,

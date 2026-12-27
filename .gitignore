@@ -8,8 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+.venv312
 
 # Local secrets, personal chat history & private interview notes
 .env
+.streamlit/secrets.toml
 chat_sessions.json
 简历项目与面试通关手册.md
