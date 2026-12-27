@@ -24,6 +24,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any
+from datetime import datetime
 
 # 兼容 ModelScope 创空间 studio-launcher 直接执行 `python app.py` 的启动方式：
 # 检测到当前处于非 Streamlit Server 的 bare mode 时，自动以 `streamlit run` 监听 7860 端口。
@@ -161,7 +162,183 @@ def _load_saved_chats() -> dict[str, dict[str, Any]]:
     return {}
 
 
+_BROWSER_STORAGE_KEY = "lxy_academic_agent_chats_v1"
+
+_BROWSER_STORAGE_JS = """
+const _stateMap = new WeakMap();
+
+export default function (component) {
+  const { data, parentElement, setStateValue } = component;
+  if (!parentElement || !data) return;
+
+  let st = _stateMap.get(parentElement);
+  if (!st) {
+    st = { hydrated: false, lastSaveSeq: -1 };
+    _stateMap.set(parentElement, st);
+  }
+
+  const key = data.storageKey || "lxy_academic_agent_chats_v1";
+
+  if (data.mode === "load" && !st.hydrated) {
+    st.hydrated = true;
+    let raw = "";
+    try {
+      raw = window.localStorage.getItem(key) || "";
+    } catch (_err) {
+      raw = "";
+    }
+    setStateValue("loaded_raw", raw ? raw : "__EMPTY__");
+    return;
+  }
+
+  if (data.mode === "save" && typeof data.seq === "number" && data.seq > st.lastSaveSeq) {
+    st.lastSaveSeq = data.seq;
+    st.hydrated = true;
+    try {
+      if (data.payload === "__CLEAR__") {
+        window.localStorage.removeItem(key);
+      } else if (typeof data.payload === "string") {
+        window.localStorage.setItem(key, data.payload);
+      }
+    } catch (_err) {
+      // 忽略无痕模式禁用或配额超限异常，不影响正常对话
+    }
+  }
+}
+"""
+
+_BROWSER_CHAT_STORAGE = st.components.v2.component(
+    "browser_chat_storage",
+    html="<div style='display:none'></div>",
+    js=_BROWSER_STORAGE_JS,
+)
+
+
+def _serialize_chats_for_browser(chats: dict[str, dict[str, Any]], max_chats: int = 15) -> str:
+    """仅序列化非空对话的核心字段，控制 localStorage 体积在安全范围内。"""
+    non_empty = [
+        (cid, c) for cid, c in chats.items() if isinstance(c, dict) and c.get("messages")
+    ]
+    non_empty.sort(key=lambda kv: kv[1].get("updated_at", 0), reverse=True)
+    trimmed: dict[str, dict[str, Any]] = {}
+    for cid, c in non_empty[:max_chats]:
+        msgs = []
+        for m in c.get("messages", []):
+            item: dict[str, Any] = {
+                "id": m.get("id") or uuid.uuid4().hex,
+                "role": m.get("role", "assistant"),
+                "content": str(m.get("content", "")),
+            }
+            if "latency_sec" in m:
+                item["latency_sec"] = m["latency_sec"]
+            if isinstance(m.get("trace"), dict):
+                t = m["trace"]
+                item["trace"] = {
+                    "verified_dois": t.get("verified_dois", []),
+                    "intercepted_dois": t.get("intercepted_dois", []),
+                    "verify_rewrites": t.get("verify_rewrites", 0),
+                    "citation_verified": t.get("citation_verified", True),
+                    "total_tokens": t.get("total_tokens", 0),
+                    "tool_calls": [
+                        {
+                            "name": tc.get("name", ""),
+                            "args": tc.get("args", {}),
+                            "result_preview": str(tc.get("result_preview", ""))[:240],
+                        }
+                        for tc in t.get("tool_calls", [])[:12]
+                    ],
+                }
+            msgs.append(item)
+        trimmed[cid] = {
+            "title": str(c.get("title", ""))[:80],
+            "updated_at": float(c.get("updated_at", time.time())),
+            "messages": msgs,
+        }
+    return json.dumps(trimmed, ensure_ascii=False)
+
+
+def _queue_browser_save(chats: dict[str, dict[str, Any]], *, clear: bool = False) -> None:
+    """标记最新对话状态，下一轮渲染时写入用户自己的浏览器 localStorage。"""
+    st.session_state.browser_save_payload = (
+        "__CLEAR__" if clear else _serialize_chats_for_browser(chats)
+    )
+    st.session_state.browser_save_seq = int(st.session_state.get("browser_save_seq", 0)) + 1
+
+
+def _slugify_filename(text: str, prefix: str = "调研简报") -> str:
+    cleaned = re.sub(r'[\\/:*?"<>|\s]+', "_", (text or "").strip()).strip("_")
+    short = cleaned[:28] if cleaned else "academic_research"
+    stamp = datetime.now().strftime("%Y%m%d")
+    return f"{prefix}_{short}_{stamp}.md"
+
+
+def _build_brief_markdown(
+    title: str,
+    content: str,
+    trace: dict[str, Any] | None = None,
+    latency_sec: float | None = None,
+) -> str:
+    """组装带溯源 DOI 清单的独立 Markdown 简报文本。"""
+    lines = [
+        f"# {title.strip() or '学术情报调研简报'}",
+        "",
+        f"> 生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M')} · 来源：学术情报助手（OpenAlex + arXiv 双源检索与强制引用核查）",
+        "",
+        content.strip(),
+    ]
+    if isinstance(trace, dict):
+        dois = trace.get("verified_dois", [])
+        if dois:
+            lines.extend(["", "---", "", "## 已核验真实 DOI 列表", ""])
+            for d in dois:
+                lines.append(f"- [{d}](https://doi.org/{d})")
+        if latency_sec is not None:
+            lines.extend(
+                [
+                    "",
+                    f"*本轮耗时 {latency_sec}s · 消耗 {trace.get('total_tokens', 0)} Tokens · "
+                    f"引用核查{'通过' if trace.get('citation_verified', True) else '告警'}*",
+                ]
+            )
+    return "\n".join(lines).strip() + "\n"
+
+
+def _build_full_chat_markdown(chat: dict[str, Any]) -> str:
+    """导出整段多轮对话为一份结构化 Markdown 文档。"""
+    title = (chat.get("title") or "学术情报对话记录").strip()
+    lines = [
+        f"# {title}",
+        "",
+        f"> 导出时间：{datetime.now().strftime('%Y-%m-%d %H:%M')} · 来源：学术情报助手",
+        "",
+    ]
+    for msg in chat.get("messages", []):
+        role_label = "## 用户提问" if msg.get("role") == "user" else "## 学术情报助手"
+        lines.extend([role_label, "", str(msg.get("content", "")).strip(), ""])
+        trace = msg.get("trace")
+        if msg.get("role") == "assistant" and isinstance(trace, dict) and trace.get("verified_dois"):
+            lines.append("**已核验 DOI：** " + ", ".join(f"[{d}](https://doi.org/{d})" for d in trace["verified_dois"]))
+            lines.append("")
+        lines.extend(["---", ""])
+    return "\n".join(lines).strip() + "\n"
+
+
+def _clear_browser_chats() -> None:
+    new_id = f"chat_{uuid.uuid4().hex[:8]}"
+    st.session_state.chats = {new_id: {"title": "", "updated_at": time.time(), "messages": []}}
+    st.session_state.open_chat_id = new_id
+    st.session_state.active_view = VIEW_CHAT
+    st.session_state.retry_last = False
+    if LOCAL_PERSIST_CHATS and SESSIONS_PATH.exists():
+        try:
+            SESSIONS_PATH.unlink()
+        except Exception:
+            pass
+    _queue_browser_save(st.session_state.chats, clear=True)
+
+
 def _save_chats(chats: dict[str, dict[str, Any]]) -> None:
+    _queue_browser_save(chats)
     if not LOCAL_PERSIST_CHATS:
         return
     non_empty = {cid: c for cid, c in chats.items() if c.get("messages")}
@@ -186,6 +363,9 @@ def _init_session_state() -> None:
     st.session_state.setdefault("compiled_agent_key_sig", None)
     st.session_state.setdefault("byok_api_key", "")
     st.session_state.setdefault("is_admin", False)
+    st.session_state.setdefault("browser_storage_hydrated", False)
+    st.session_state.setdefault("browser_save_seq", 0)
+    st.session_state.setdefault("browser_save_payload", "")
 
 
 def _get_visitor_id() -> str:
@@ -327,6 +507,40 @@ def _render_compact_verification(trace: dict[str, Any], latency_sec: float) -> N
 
 _init_session_state()
 
+# 浏览器 localStorage 同步组件（不可见，隔离在访客自己的浏览器里，不跨用户泄露）
+_storage_mode = "save" if st.session_state.browser_save_seq > 0 else "load"
+_storage_result = _BROWSER_CHAT_STORAGE(
+    key="browser_chat_storage_sync",
+    data={
+        "mode": _storage_mode,
+        "storageKey": _BROWSER_STORAGE_KEY,
+        "seq": st.session_state.browser_save_seq,
+        "payload": st.session_state.browser_save_payload,
+    },
+    on_loaded_raw_change=lambda: None,
+)
+if not st.session_state.browser_storage_hydrated and _storage_mode == "load":
+    _raw_loaded = getattr(_storage_result, "loaded_raw", None)
+    if _raw_loaded:
+        st.session_state.browser_storage_hydrated = True
+        if _raw_loaded != "__EMPTY__":
+            try:
+                _parsed_chats = json.loads(_raw_loaded)
+                if isinstance(_parsed_chats, dict):
+                    _restored = 0
+                    for _cid, _cdata in _parsed_chats.items():
+                        if (
+                            isinstance(_cdata, dict)
+                            and _cdata.get("messages")
+                            and _cid not in st.session_state.chats
+                        ):
+                            st.session_state.chats[_cid] = _cdata
+                            _restored += 1
+                    if _restored > 0:
+                        st.rerun()
+            except Exception:
+                pass
+
 quota_guard = _get_quota_guard()
 visitor_id = _get_visitor_id()
 is_unlimited = bool(st.session_state.is_admin or st.session_state.byok_api_key)
@@ -437,7 +651,7 @@ with st.sidebar:
     recent_items.sort(key=lambda kv: kv[1].get("updated_at", 0), reverse=True)
 
     if not recent_items:
-        st.caption("暂无历史对话，发一条提问即可开始。")
+        st.caption("暂无历史对话，发一条提问即可自动保存在本机浏览器。")
     else:
         with st.container(gap=None):
             for cid, c in recent_items:
@@ -453,6 +667,27 @@ with st.sidebar:
                     on_click=_open_chat,
                     args=(cid,),
                 )
+        st.caption("对话仅保存在当前浏览器中，刷新不丢失，他人不可见。")
+        if history:
+            st.download_button(
+                "导出当前对话 (.md)",
+                data=_build_full_chat_markdown(current_chat),
+                file_name=_slugify_filename(current_chat.get("title", ""), prefix="学术对话"),
+                mime="text/markdown",
+                icon=":material/download:",
+                type="secondary",
+                width="stretch",
+                on_click="ignore",
+                key=f"dl_chat_{open_chat_id}",
+            )
+        st.button(
+            "清空浏览器历史",
+            icon=":material/delete:",
+            type="tertiary",
+            width="stretch",
+            key="btn_clear_browser_chats",
+            on_click=_clear_browser_chats,
+        )
 
 active_view = st.session_state.active_view
 
@@ -527,8 +762,8 @@ if active_view == VIEW_CHAT:
                             args=(starter,),
                         )
 
-    # 渲染当前对话历史
-    for entry in history:
+    # 渲染当前对话历史（含每条简报一键下载 .md）
+    for msg_idx, entry in enumerate(history):
         with st.chat_message(entry["role"]):
             if entry["role"] == "assistant" and entry.get("trace"):
                 _render_compact_verification(entry["trace"], entry["latency_sec"])
@@ -538,6 +773,28 @@ if active_view == VIEW_CHAT:
                 else entry["content"]
             )
             st.markdown(display_text)
+            if entry["role"] == "assistant" and entry.get("content", "").strip():
+                prev_q = ""
+                if msg_idx > 0 and history[msg_idx - 1].get("role") == "user":
+                    prev_q = str(history[msg_idx - 1].get("content", ""))
+                brief_title = prev_q or current_chat.get("title") or "学术情报调研简报"
+                entry_key = entry.get("id") or f"msg_{msg_idx}"
+                st.download_button(
+                    "下载简报 (.md)",
+                    data=_build_brief_markdown(
+                        title=brief_title,
+                        content=str(entry["content"]),
+                        trace=entry.get("trace"),
+                        latency_sec=entry.get("latency_sec"),
+                    ),
+                    file_name=_slugify_filename(brief_title, prefix="调研简报"),
+                    mime="text/markdown",
+                    icon=":material/download:",
+                    type="tertiary",
+                    size="small",
+                    on_click="ignore",
+                    key=f"dl_brief_{open_chat_id}_{entry_key}",
+                )
 
     if not prompt and history and not can_chat:
         st.info(
