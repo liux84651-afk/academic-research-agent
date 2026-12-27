@@ -1,0 +1,9 @@
+.git/
+.venv/
+.venv312/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+chat_sessions.json
+简历项目与面试通关手册.md
